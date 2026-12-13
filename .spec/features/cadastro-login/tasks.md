@@ -48,10 +48,10 @@
 - Arquivos: src/shared/auth/password-hasher.ts, src/modules/users/users.repository.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, src/app.ts, src/server.ts, tsconfig.json, tsconfig.build.json, package.json
 - Notas: TDD-002 §5.4 e etapa 4. Nova dependência: `argon2`; para desenvolvimento, `supertest` e `@types/supertest`. O `app.ts` vira a função `createApp(deps)`, para que os testes possam trocar peças (TDD-002 §5.1). O service recebe o repository e o `password-hasher` pelo construtor. E-mail repetido (Prisma `P2002`) vira `AppError("E-mail já cadastrado", 409)`. Commit: `feat(users): cadastro com senha em argon2id`.
 
-## T-005 — Login com cookie de sessão [pendente]
+## T-005 — Login com cookie de sessão [concluida]
 
 - Refs: AC-007, AC-008
-- Arquivos: src/shared/auth/session.service.ts, src/shared/auth/session.service.test.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, src/app.ts
+- Arquivos: src/shared/auth/session.service.ts, src/shared/auth/session.service.test.ts, src/shared/auth/session.repository.ts, src/shared/auth/session-cookie.ts, src/modules/users/users.schema.test.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, src/app.ts
 - Notas: TDD-002 §5.4 e etapa 5. Nova dependência: `cookie-parser` (e `@types/cookie-parser`). O token é aleatório (32 bytes) e o banco guarda só o SHA-256 dele. A sessão vale 30 dias. Para e-mail inexistente, o login confere a senha contra um hash falso, para que o tempo de resposta não revele se o e-mail existe. Commit: `feat(auth): login com sessão em cookie HttpOnly`.
 
 ## T-006 — Área logada e logout [pendente]

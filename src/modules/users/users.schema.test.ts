@@ -43,9 +43,10 @@ describe("registerSchema", () => {
   });
 
   test("espaços na senha são mantidos (fazem parte da senha)", () => {
-    const result = registerSchema.safeParse({ ...validRegisterData, password: "  senha com espaço  " });
+    const passwordWithSpaces = "  senha com espaço  ";
+    const result = registerSchema.safeParse({ ...validRegisterData, password: passwordWithSpaces });
 
-    assert.equal(result.success && result.data.password, "  senha com espaço  ");
+    assert.equal(result.success && result.data.password, passwordWithSpaces);
   });
 
   test("@spec:AC-004 e-mail é salvo sem espaços e em minúsculas", () => {

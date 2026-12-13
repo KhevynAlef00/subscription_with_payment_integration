@@ -9,6 +9,7 @@ import { cleanDatabase, disconnectDatabase } from "../../../test/helpers/databas
 
 const app = createApp();
 const validPassword = "senhaforte123";
+const incorrectPassword = "senha-errada-123";
 
 const validRegisterData = {
   name: "Ana Souza",
@@ -101,5 +102,48 @@ describe("POST /auth/register", () => {
       .send("name=Ana&email=ana@exemplo.com");
 
     assert.equal(response.status, 422);
+  });
+});
+
+describe("POST /auth/login", () => {
+  beforeEach(async () => {
+    await request(app).post("/auth/register").send(validRegisterData);
+  });
+
+  test("@spec:AC-007 login correto responde 200 e envia o cookie de sessão HttpOnly", async () => {
+    const response = await request(app)
+      .post("/auth/login")
+      .send({ email: "ana@exemplo.com", password: validPassword });
+
+    const sessionCookie = response.headers["set-cookie"]?.[0] ?? "";
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.email, "ana@exemplo.com");
+    assert.match(sessionCookie, /^sid=[\w-]{43,};/);
+    assert.match(sessionCookie, /HttpOnly/);
+    assert.match(sessionCookie, /SameSite=Lax/);
+  });
+
+  test("@spec:AC-008 senha errada e e-mail inexistente recebem a mesma resposta 401", async () => {
+    const wrongPassword = await request(app)
+      .post("/auth/login")
+      .send({ email: "ana@exemplo.com", password: incorrectPassword });
+    const unknownEmail = await request(app)
+      .post("/auth/login")
+      .send({ email: "ninguem@exemplo.com", password: validPassword });
+
+    assert.equal(wrongPassword.status, 401);
+    assert.equal(unknownEmail.status, 401);
+    assert.deepEqual(wrongPassword.body, unknownEmail.body);
+    assert.deepEqual(wrongPassword.body, { message: "E-mail ou senha inválidos" });
+    assert.equal(wrongPassword.headers["set-cookie"], undefined);
+  });
+
+  test("login com e-mail em maiúsculas encontra a mesma conta", async () => {
+    const response = await request(app)
+      .post("/auth/login")
+      .send({ email: " ANA@exemplo.com ", password: validPassword });
+
+    assert.equal(response.status, 200);
   });
 });

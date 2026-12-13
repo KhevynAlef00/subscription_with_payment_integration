@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import express from "express";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { UsersController } from "./modules/users/users.controller.js";
@@ -5,6 +6,8 @@ import { PrismaUsersRepository } from "./modules/users/users.repository.js";
 import { createAuthRoutes } from "./modules/users/users.routes.js";
 import { UsersService } from "./modules/users/users.service.js";
 import { passwordHasher } from "./shared/auth/password-hasher.js";
+import { PrismaSessionsRepository } from "./shared/auth/session.repository.js";
+import { SessionService } from "./shared/auth/session.service.js";
 import { prisma } from "./shared/database/prisma.js";
 import { errorHandler } from "./shared/http/error-handler.js";
 
@@ -15,10 +18,14 @@ export function createApp() {
   const app = express();
 
   app.use(express.json());
+  app.use(cookieParser()); // lê os cookies da requisição e coloca em req.cookies
+
+  // Peças de autenticação compartilhadas.
+  const sessionService = new SessionService(new PrismaSessionsRepository(prisma));
 
   // Montagem do módulo de usuários: repository → service → controller.
   const usersRepository = new PrismaUsersRepository(prisma);
-  const usersService = new UsersService(usersRepository, passwordHasher);
+  const usersService = new UsersService(usersRepository, passwordHasher, sessionService);
   const usersController = new UsersController(usersService);
 
   // Rotas públicas.

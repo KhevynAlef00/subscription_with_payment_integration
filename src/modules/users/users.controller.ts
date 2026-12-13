@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
-import { registerSchema } from "./users.schema.js";
+import { SESSION_COOKIE_NAME, sessionCookieOptionsWithMaxAge } from "../../shared/auth/session-cookie.js";
+import { loginSchema, registerSchema } from "./users.schema.js";
 import type { UsersService } from "./users.service.js";
 
 // Controller de usuários (o "C" do CMSR): cuida só do HTTP.
@@ -14,5 +15,13 @@ export class UsersController {
     const user = await this.usersService.registerUser(data);
 
     res.status(201).json(user);
+  };
+
+  login = async (req: Request, res: Response) => {
+    const data = loginSchema.parse(req.body);
+    const { user, sessionToken } = await this.usersService.loginUser(data);
+
+    res.cookie(SESSION_COOKIE_NAME, sessionToken, sessionCookieOptionsWithMaxAge);
+    res.status(200).json(user);
   };
 }

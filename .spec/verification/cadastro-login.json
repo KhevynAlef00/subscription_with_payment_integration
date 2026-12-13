@@ -1,11 +1,11 @@
 {
   "feature": "cadastro-login",
-  "timestamp": "2026-12-13T21:21:23.172Z",
-  "gitRev": "37467db",
+  "timestamp": "2026-12-13T21:23:01.570Z",
+  "gitRev": "b079a2e",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 24,
+  "testsParsed": 34,
   "results": {
     "AC-001": {
       "status": "pass",
@@ -40,6 +40,16 @@
     "AC-012": {
       "status": "pass",
       "testName": "@spec:AC-012 o campo role enviado no cadastro é ignorado (sempre CUSTOMER)",
+      "method": "tap"
+    },
+    "AC-007": {
+      "status": "pass",
+      "testName": "@spec:AC-007 login correto responde 200 e envia o cookie de sessão HttpOnly",
+      "method": "tap"
+    },
+    "AC-008": {
+      "status": "pass",
+      "testName": "@spec:AC-008 senha errada e e-mail inexistente recebem a mesma resposta 401",
       "method": "tap"
     }
   },

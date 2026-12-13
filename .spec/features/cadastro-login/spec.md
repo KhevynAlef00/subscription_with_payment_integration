@@ -34,10 +34,10 @@ Arquitetura em camadas **controller → service → repository**, com **schemas*
 
 | Camada | Arquivo | Responsabilidade | Funções principais |
 |---|---|---|---|
-| Rotas | `src/modules/users/users.routes.ts` | Liga cada URL a um método do controller | `usersRoutes`, `authRoutes` |
+| Rotas | `src/modules/users/users.routes.ts` | Liga cada URL a um método do controller | `createAuthRoutes`, `createUsersRoutes` |
 | Controller | `src/modules/users/users.controller.ts` | Valida a entrada com o schema, chama o service, devolve a resposta e o cookie | `register`, `login`, `logout`, `getMe` |
 | Service | `src/modules/users/users.service.ts` | Regras de negócio, sem Express e sem Prisma | `registerUser`, `loginUser`, `logoutUser`, `getUserById` |
-| Repository | `src/modules/users/users.repository.ts` | Única camada que acessa o banco (Prisma) | `findByEmail`, `findById`, `create` |
+| Repository | `src/modules/users/users.repository.ts` | Única camada que acessa o banco (Prisma) | `PrismaUsersRepository`: `findByEmail`, `findById`, `create` |
 | Schema | `src/modules/users/users.schema.ts` | Regras de validação com Zod | `registerSchema`, `loginSchema` |
 | Model | `prisma/schema.prisma` | Tabelas `User` e `Session` | — |
 
@@ -46,11 +46,15 @@ Peças de autenticação compartilhadas com os outros módulos ficam em `src/sha
 | Arquivo | O que faz | Funções |
 |---|---|---|
 | `password-hasher.ts` | Gera e confere o hash da senha (Argon2id) | `hashPassword`, `verifyPassword` |
-| `session.service.ts` | Cria, encontra e apaga sessões | `createSession`, `findValidSession`, `deleteSession` |
-| `require-auth.ts` | Middleware que bloqueia quem não está logado | `requireAuth` |
-| `rate-limit.ts` | Limita tentativas por IP | `loginRateLimit`, `registerRateLimit` |
+| `session.service.ts` | Regras das sessões: token aleatório, hash, validade de 30 dias | `createSession`, `findValidSession`, `deleteSession`, `hashSessionToken` |
+| `session.repository.ts` | Única parte que lê e grava a tabela `sessions` | `PrismaSessionsRepository`: `create`, `findByTokenHash`, `deleteByTokenHash` |
+| `session-cookie.ts` | Nome (`sid`) e opções do cookie de sessão | `SESSION_COOKIE_NAME`, `sessionCookieOptions` |
+| `require-auth.ts` | Middleware que bloqueia quem não está logado | `createRequireAuth` (devolve o middleware `requireAuth`) |
+| `rate-limit.ts` | Limita tentativas por IP | `createRateLimits` (devolve `loginRateLimit` e `registerRateLimit`) |
 
-Ajudantes de teste ficam em `test/helpers/`: `database.ts` (`cleanDatabase`) e `auth.ts` (`createUserAndLogin`).
+Ajudantes de teste ficam em `test/helpers/`: `database.ts` (`cleanDatabase`, `disconnectDatabase`) e `auth.ts` (`createUserAndLogin`).
+
+**Detalhes em relação ao TDD-002 §5.1** (mesmo comportamento, mais separação): no TDD, o `session.service.ts` acessava o banco direto. Aqui ele usa o `session.repository.ts`, para manter a regra do CMSR de que só o repository fala com o banco. O `session-cookie.ts` concentra as opções do cookie, que o login, o logout e o `requireAuth` usam.
 
 O estilo CMSR e esses nomes estão registrados no [TDD-002 §5.1](../../../docs/tdd/TDD-002-cadastro-login.md#51-componentes) (v1.1). Decisão de Khevyn Alef em 2026-12-13: *"utilizar os nomes simplificados e autoexplicativos para pastas, ficheiro e funcoes"*.
 
