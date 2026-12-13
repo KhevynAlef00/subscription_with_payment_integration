@@ -66,7 +66,7 @@
 - Arquivos: src/shared/auth/rate-limit.ts, src/shared/auth/rate-limit.test.ts, src/modules/users/users.routes.ts, src/app.ts
 - Notas: TDD-002 §8 e etapa 7. Nova dependência: `express-rate-limit`. Os limites ficam desligados em `NODE_ENV=test`, exceto no teste do AC-011, que liga o limite pelo `createApp(deps)`. Pode andar junto com a T-006: os únicos arquivos em comum são as ligações em `app.ts`. Commit: `feat(auth): limite de tentativas de login e cadastro`.
 
-## T-008 — README: rotas, testes e limitações [pendente]
+## T-008 — README: rotas, testes e limitações [concluida]
 
 - Refs: US-001, US-002, US-003
 - Arquivos: README.md

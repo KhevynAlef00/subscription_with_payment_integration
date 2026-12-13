@@ -15,6 +15,7 @@ Stack e arquitetura decididas na [RFC-001](docs/rfc/RFC-001-stack-e-arquitetura.
 | RFC | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md) | Integração com o Stripe |
 | TDD | [TDD-002](docs/tdd/TDD-002-cadastro-login.md) | Implementação do cadastro e login |
 | TDD | [TDD-003](docs/tdd/TDD-003-pagamentos-assinaturas.md) | Implementação de pagamentos e assinaturas |
+| Spec | [cadastro-login](.spec/features/cadastro-login/spec.md) | Critérios de aceite e tarefas do cadastro e login |
 
 Autor: Khevyn Alef
 
@@ -26,6 +27,7 @@ Autor: Khevyn Alef
 npm install                 # também gera o Prisma Client
 docker compose up -d        # sobe PostgreSQL e Redis
 cp .env.example .env        # se ainda não existir
+npm run prisma:migrate      # cria as tabelas no banco de desenvolvimento
 npm run dev                 # http://localhost:3333/health
 ```
 
@@ -35,23 +37,33 @@ npm run dev                 # http://localhost:3333/health
 | `npm run build` / `npm start` | Compila para `dist/` e roda a versão compilada |
 | `npm run typecheck` | Checa os tipos sem gerar arquivos |
 | `npm run prisma:migrate` | Cria e aplica migrations a partir de `prisma/schema.prisma` |
+| `npm run prisma:generate` | Gera o Prisma Client de novo (rode depois de mudar o `schema.prisma`) |
+| `npm test` | Roda todos os testes contra o banco de teste (ver [Testes](#testes)) |
 
-## Arquitetura (monólito modular em camadas)
+## Arquitetura: CMSR (monólito modular em camadas)
+
+Cada módulo é organizado em **C**ontroller, **M**odel, **S**ervice, **R**epository e **S**chemas ([TDD-002 §5.1](docs/tdd/TDD-002-cadastro-login.md#51-componentes)). Os nomes de pastas, arquivos e funções são simples e autoexplicativos, porque o projeto tem fins de aprendizado.
 
 ```
+prisma/schema.prisma         # Model: as tabelas do banco (o Prisma gera os tipos)
 src/
+  app.ts                     # createApp(): monta a aplicação (usado pelo server.ts e pelos testes)
+  server.ts                  # Abre a porta HTTP
   modules/<modulo>/          # users, catalog, subscriptions, payments, downloads
-    <modulo>.routes.ts       # Rotas Express do módulo
-    <modulo>.controller.ts   # HTTP: valida entrada (Zod), chama o service, responde
-    <modulo>.service.ts      # Regras de negócio, sem Express nem Prisma
-    <modulo>.repository.ts   # Persistência com Prisma, atrás de uma interface
-    <modulo>.dto.ts          # Schemas Zod de entrada/saída
+    <modulo>.routes.ts       # Liga cada URL a um método do controller
+    <modulo>.controller.ts   # Controller: valida a entrada com o schema, chama o service, responde
+    <modulo>.service.ts      # Service: regras de negócio, sem Express nem Prisma
+    <modulo>.repository.ts   # Repository: única camada que acessa o banco, atrás de uma interface
+    <modulo>.schema.ts       # Schemas: validação de entrada com Zod
   shared/
+    auth/                    # Senhas (Argon2id), sessões, cookie, requireAuth e limite de tentativas
     config/env.ts            # Variáveis de ambiente validadas
     database/prisma.ts       # Prisma Client
     queue/connection.ts      # Conexão Redis para o BullMQ
     errors/ http/            # AppError e error handler global
   workers/                   # Processos separados para trabalho pesado (gerar .xlsx). Webhooks são processados na requisição (RFC-003)
+test/
+  helpers/                   # cleanDatabase, createUserAndLogin
 ```
 
 Regras:
@@ -59,3 +71,55 @@ Regras:
 - Um módulo não acessa o repository de outro; ele usa o service do outro módulo.
 - Integrações externas (pagamento, storage, e-mail) ficam atrás de interfaces em `shared/`.
 - Trabalho pesado de CPU nunca roda dentro da requisição: vai para a fila e é processado em `src/workers`.
+
+## Cadastro e login
+
+Autenticação com e-mail e senha e sessão em cookie ([RFC-002](docs/rfc/RFC-002-cadastro-autenticacao-autorizacao.md), [TDD-002](docs/tdd/TDD-002-cadastro-login.md)).
+
+| Método e rota | Precisa de login? | Corpo | Sucesso | Erros |
+|---|---|---|---|---|
+| `POST /auth/register` | Não | `{ name, email, password }` | `201 { id, name, email }` | `422` dados inválidos, `409` e-mail já cadastrado, `429` |
+| `POST /auth/login` | Não | `{ email, password }` | `200 { id, name, email }` + cookie `sid` | `422`, `401` e-mail ou senha inválidos, `429` |
+| `POST /auth/logout` | Não | — | `204` e o cookie é apagado | — |
+| `GET /users/me` | Sim | — | `200 { id, name, email }` | `401` |
+
+Regras de validação: nome com 1 a 100 caracteres; e-mail válido, salvo sem espaços e em minúsculas; senha com 8 a 64 caracteres. Erros de validação vêm assim:
+
+```json
+{ "message": "Dados inválidos", "issues": [{ "field": "email", "message": "E-mail inválido" }] }
+```
+
+Testando com `curl` (o `-c` guarda o cookie e o `-b` envia o cookie de volta):
+
+```bash
+curl -X POST http://localhost:3333/auth/register -H "Content-Type: application/json" \
+  -d '{"name":"Ana","email":"ana@exemplo.com","password":"senhaforte123"}'
+
+curl -X POST http://localhost:3333/auth/login -H "Content-Type: application/json" -c cookies.txt \
+  -d '{"email":"ana@exemplo.com","password":"senhaforte123"}'
+
+curl http://localhost:3333/users/me -b cookies.txt
+
+curl -X POST http://localhost:3333/auth/logout -b cookies.txt
+```
+
+Segurança, em resumo: a senha é guardada como hash Argon2id; o banco guarda só o hash SHA-256 do token de sessão; o cookie é `HttpOnly` e `SameSite=Lax`; a sessão vale 30 dias; senha errada e e-mail inexistente recebem a mesma resposta.
+
+## Testes
+
+```bash
+docker compose up -d   # o Postgres precisa estar rodando
+npm test
+```
+
+- Os testes usam um banco separado, o `assinatura_planilhas_test`, configurado no `.env.test`. O `npm test` cria esse banco na primeira vez e aplica as migrations antes de rodar (script `pretest`). O banco de desenvolvimento nunca é tocado.
+- Antes de cada teste, `cleanDatabase()` apaga os dados das tabelas. Por segurança, ela se recusa a rodar em banco cujo nome não termine em `_test`.
+- Os arquivos rodam um de cada vez (`--test-concurrency=1`), porque compartilham o banco.
+- O título de cada teste de critério começa com `@spec:AC-xxx`, ligando o teste ao critério da [spec](.spec/features/cadastro-login/spec.md). Para registrar as provas: `node .claude/skills/onp-spec-driven/scripts/onp-spec.mjs verify cadastro-login`.
+
+## Limitações conhecidas
+
+- **O cadastro revela se um e-mail já existe** (resposta `409`). Sem envio de e-mail, não há como responder de forma genérica. Vai ser resolvido junto com a verificação de e-mail (TDD-002 §5.4).
+- **O limite de tentativas fica na memória do processo:** zera quando a API reinicia e não funciona com mais de uma instância. Com várias instâncias, o contador teria de ir para o Redis.
+- **Ainda não existem:** verificação de e-mail, "esqueci a senha", troca de senha, login com Google e 2FA (RFC-002).
+- **Sessões vencidas não são apagadas do banco**, só ignoradas.
