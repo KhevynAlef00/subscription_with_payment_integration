@@ -11,7 +11,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
-    "test": "node --import tsx --test --test-reporter=tap \"**/*.test.ts\""
+    "pretest": "NODE_ENV=test prisma migrate deploy",
+    "test": "node --env-file=.env.test --import tsx --test --test-concurrency=1 --test-reporter=tap \"src/**/*.test.ts\" \"test/**/*.test.ts\""
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

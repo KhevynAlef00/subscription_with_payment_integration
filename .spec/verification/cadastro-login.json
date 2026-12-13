@@ -1,0 +1,11 @@
+{
+  "feature": "cadastro-login",
+  "timestamp": "2026-12-13T21:10:05.869Z",
+  "gitRev": "ec6f765",
+  "command": "npm test --silent",
+  "reporter": "tap",
+  "exitCode": 0,
+  "testsParsed": 2,
+  "results": {},
+  "principles": {}
+}

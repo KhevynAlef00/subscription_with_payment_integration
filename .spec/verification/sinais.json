@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "sinais": {
+    "ARQUIVO_INEXISTENTE::cadastro-login::T-001": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "cadastro-login",
+      "ref": "T-001",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-13T20:58:26.321Z",
+      "ultimaVez": "2026-12-13T20:58:26.333Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_INEXISTENTE::cadastro-login::T-002": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "cadastro-login",
+      "ref": "T-002",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.333Z",
+      "ultimaVez": "2026-12-13T21:10:22.698Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_INEXISTENTE::cadastro-login::T-003": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "cadastro-login",
+      "ref": "T-003",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_INEXISTENTE::cadastro-login::T-004": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "cadastro-login",
+      "ref": "T-004",
+      "ocorrencias": 12,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_INEXISTENTE::cadastro-login::T-005": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "cadastro-login",
+      "ref": "T-005",
+      "ocorrencias": 12,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_INEXISTENTE::cadastro-login::T-006": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "cadastro-login",
+      "ref": "T-006",
+      "ocorrencias": 12,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_INEXISTENTE::cadastro-login::T-007": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "cadastro-login",
+      "ref": "T-007",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-001": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-001",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-002": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-002",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-003": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-003",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-004": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-004",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-005": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-005",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-006": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-006",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-012": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-012",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-007": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-007",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-008": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-008",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-011": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-011",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-009": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-009",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "AC_SEM_TESTE::cadastro-login::AC-010": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "cadastro-login",
+      "ref": "AC-010",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/browser.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/browser.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/client.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/client.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/commonInputTypes.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/commonInputTypes.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/enums.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/enums.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/internal/class.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/internal/class.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/internal/prismaNamespace.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/internal/prismaNamespace.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/internal/prismaNamespaceBrowser.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/internal/prismaNamespaceBrowser.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/models.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/models.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/modules/catalog/.gitkeep": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/modules/catalog/.gitkeep",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/modules/downloads/.gitkeep": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/modules/downloads/.gitkeep",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/modules/health/health.controller.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/modules/health/health.controller.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/modules/health/health.routes.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/modules/health/health.routes.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/modules/payments/.gitkeep": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/modules/payments/.gitkeep",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/modules/subscriptions/.gitkeep": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/modules/subscriptions/.gitkeep",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/modules/users/.gitkeep": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/modules/users/.gitkeep",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/shared/config/env.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/shared/config/env.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/shared/database/prisma.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/shared/database/prisma.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/shared/errors/app-error.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/shared/errors/app-error.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/shared/queue/connection.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/shared/queue/connection.ts",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    },
+    "ARQUIVO_ORFAO::—::src/workers/.gitkeep": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/workers/.gitkeep",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-13T20:58:26.334Z",
+      "ultimaVez": "2026-12-13T21:10:22.699Z",
+      "gitRev": "ec6f765"
+    }
+  }
+}

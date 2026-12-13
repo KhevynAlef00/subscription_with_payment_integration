@@ -1,5 +1,5 @@
 {
-  "testCommand": "node --import tsx --test --test-reporter=tap \"**/*.test.ts\"",
+  "testCommand": "npm test --silent",
   "reporter": "tap",
   "testGlobs": [
     "test/**",
