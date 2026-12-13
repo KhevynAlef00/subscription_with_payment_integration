@@ -1,11 +1,32 @@
 {
   "feature": "cadastro-login",
-  "timestamp": "2026-12-13T21:10:05.869Z",
-  "gitRev": "ec6f765",
+  "timestamp": "2026-12-13T21:19:57.050Z",
+  "gitRev": "925ac03",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 2,
-  "results": {},
+  "testsParsed": 15,
+  "results": {
+    "AC-002": {
+      "status": "pass",
+      "testName": "@spec:AC-002 e-mail sem formato válido é recusado com aviso no campo email",
+      "method": "tap"
+    },
+    "AC-003": {
+      "status": "pass",
+      "testName": "@spec:AC-003 senha com menos de 8 caracteres é recusada com aviso no campo password",
+      "method": "tap"
+    },
+    "AC-004": {
+      "status": "pass",
+      "testName": "@spec:AC-004 e-mail é salvo sem espaços e em minúsculas",
+      "method": "tap"
+    },
+    "AC-012": {
+      "status": "pass",
+      "testName": "@spec:AC-012 o campo role enviado no cadastro é descartado",
+      "method": "tap"
+    }
+  },
   "principles": {}
 }

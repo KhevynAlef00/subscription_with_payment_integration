@@ -36,10 +36,10 @@
 - Arquivos: prisma/schema.prisma, prisma/migrations/
 - Notas: TDD-002 §5.5 e etapa 2. Models `User` e `Session` e enum `Role`. É a primeira migration do projeto. Pronto quando `prisma migrate dev` cria as tabelas `users` e `sessions`. Commit: `feat(users): models de usuário e sessão`.
 
-## T-003 — Schemas de validação e erros por campo [pendente]
+## T-003 — Schemas de validação e erros por campo [concluida]
 
 - Refs: AC-002, AC-003, AC-004, AC-012
-- Arquivos: src/modules/users/users.schema.ts, src/modules/users/users.schema.test.ts, src/shared/http/error-handler.ts
+- Arquivos: src/modules/users/users.schema.ts, src/modules/users/users.schema.test.ts, src/shared/http/error-handler.ts, src/shared/http/error-handler.test.ts
 - Notas: TDD-002 §5.3 e etapa 3. `registerSchema` e `loginSchema` com Zod. O error handler passa a devolver `issues: [{ field, message }]`, com `field = issue.path.join(".")`. Testes unitários, sem HTTP. Commit: `feat(users): validação de cadastro e login`.
 
 ## T-004 — Cadastro com senha protegida [pendente]
