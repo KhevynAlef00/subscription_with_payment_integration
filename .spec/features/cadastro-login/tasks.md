@@ -30,7 +30,7 @@
 - Arquivos: package.json, onpspec.config.json, prisma.config.ts, .env.test, test/helpers/database.ts, test/database-connection.test.ts
 - Notas: TDD-002 §9.3 e etapa 1. O `npm test` usa `--env-file=.env.test` e `--test-concurrency=1` e procura testes só em `src/**/*.test.ts` e `test/**/*.test.ts`, porque o `node_modules` tem arquivos `*.test.ts` de bibliotecas. O `testCommand` do `onpspec.config.json` virou `npm test --silent`, para o `verify` também passar pelo `pretest`. O `pretest` roda `NODE_ENV=test prisma migrate deploy`. O `prisma.config.ts` escolhe o `.env.test` quando `NODE_ENV=test`, e o `migrate deploy` **cria o banco `assinatura_planilhas_test` se ele não existir**: não foi preciso script de inicialização no Docker (testado em 2026-12-13). O `.env.test` é versionado, porque só tem valores locais e falsos. `cleanDatabase()` limpa todas as tabelas e se recusa a rodar se o nome do banco não terminar em `_test`; `disconnectDatabase()` fecha a conexão no `after()`. Pronto quando `npm test` roda um teste de exemplo contra o banco de teste. Commit: `test: infraestrutura de testes com node --test e banco de teste`.
 
-## T-002 — Tabelas de usuário e sessão [pendente]
+## T-002 — Tabelas de usuário e sessão [concluida]
 
 - Refs: US-001, US-002, US-003
 - Arquivos: prisma/schema.prisma, prisma/migrations/

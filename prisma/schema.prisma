@@ -1,7 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// Models do banco (o "M" do CMSR). Desenho no TDD-002 §5.5.
+// Documentação do Prisma: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client"
@@ -10,4 +8,37 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// Papel do usuário. Na v1 só existe o cliente que se cadastrou sozinho.
+enum Role {
+  CUSTOMER
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique // sempre salvo sem espaços e em minúsculas
+  passwordHash String // hash Argon2id; a senha em texto puro nunca é salva
+  role         Role      @default(CUSTOMER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+  // stripeCustomerId e subscriptions são adicionados pelo TDD-003
+
+  @@map("users")
+}
+
+// Uma sessão por login. O cookie do navegador guarda o token;
+// aqui fica só o hash SHA-256 dele, para que o banco sozinho não abra sessões.
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime // 30 dias depois do login
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("sessions")
 }
