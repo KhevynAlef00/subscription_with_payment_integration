@@ -1,0 +1,14 @@
+{
+  "testCommand": "node --import tsx --test --test-reporter=tap \"**/*.test.ts\"",
+  "reporter": "tap",
+  "testGlobs": [
+    "test/**",
+    "tests/**",
+    "src/**/*.test.*",
+    "src/**/*.spec.*",
+    "__tests__/**"
+  ],
+  "srcGlobs": [
+    "src/**"
+  ]
+}
