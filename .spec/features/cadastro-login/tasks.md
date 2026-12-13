@@ -42,10 +42,10 @@
 - Arquivos: src/modules/users/users.schema.ts, src/modules/users/users.schema.test.ts, src/shared/http/error-handler.ts, src/shared/http/error-handler.test.ts
 - Notas: TDD-002 §5.3 e etapa 3. `registerSchema` e `loginSchema` com Zod. O error handler passa a devolver `issues: [{ field, message }]`, com `field = issue.path.join(".")`. Testes unitários, sem HTTP. Commit: `feat(users): validação de cadastro e login`.
 
-## T-004 — Cadastro com senha protegida [pendente]
+## T-004 — Cadastro com senha protegida [concluida]
 
 - Refs: AC-001, AC-005, AC-006
-- Arquivos: src/shared/auth/password-hasher.ts, src/modules/users/users.repository.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, src/app.ts, src/server.ts
+- Arquivos: src/shared/auth/password-hasher.ts, src/modules/users/users.repository.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, src/app.ts, src/server.ts, tsconfig.json, tsconfig.build.json, package.json
 - Notas: TDD-002 §5.4 e etapa 4. Nova dependência: `argon2`; para desenvolvimento, `supertest` e `@types/supertest`. O `app.ts` vira a função `createApp(deps)`, para que os testes possam trocar peças (TDD-002 §5.1). O service recebe o repository e o `password-hasher` pelo construtor. E-mail repetido (Prisma `P2002`) vira `AppError("E-mail já cadastrado", 409)`. Commit: `feat(users): cadastro com senha em argon2id`.
 
 ## T-005 — Login com cookie de sessão [pendente]

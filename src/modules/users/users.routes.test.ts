@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { after, beforeEach, describe, test } from "node:test";
+import request from "supertest";
+import { createApp } from "../../app.js";
+import { prisma } from "../../shared/database/prisma.js";
+import { cleanDatabase, disconnectDatabase } from "../../../test/helpers/database.js";
+
+// Testes de integração: requisições HTTP de verdade contra o app e o banco de teste.
+
+const app = createApp();
+const validPassword = "senhaforte123";
+
+const validRegisterData = {
+  name: "Ana Souza",
+  email: "ana@exemplo.com",
+  password: validPassword,
+};
+
+beforeEach(async () => {
+  await cleanDatabase();
+});
+
+after(async () => {
+  await disconnectDatabase();
+});
+
+describe("POST /auth/register", () => {
+  test("@spec:AC-001 cadastro com dados válidos cria a conta e não expõe a senha", async () => {
+    const response = await request(app).post("/auth/register").send(validRegisterData);
+
+    assert.equal(response.status, 201);
+    assert.deepEqual(Object.keys(response.body).sort(), ["email", "id", "name"]);
+    assert.equal(response.body.email, "ana@exemplo.com");
+    assert.equal(response.body.name, "Ana Souza");
+  });
+
+  test("@spec:AC-002 e-mail sem formato válido responde 422 com aviso no campo email", async () => {
+    const response = await request(app)
+      .post("/auth/register")
+      .send({ ...validRegisterData, email: "ana.exemplo.com" });
+
+    assert.equal(response.status, 422);
+    assert.deepEqual(response.body.issues, [{ field: "email", message: "E-mail inválido" }]);
+  });
+
+  test("@spec:AC-003 senha curta responde 422 com aviso no campo password", async () => {
+    const response = await request(app)
+      .post("/auth/register")
+      .send({ ...validRegisterData, password: "1234567" });
+
+    assert.equal(response.status, 422);
+    assert.deepEqual(response.body.issues, [
+      { field: "password", message: "A senha deve ter entre 8 e 64 caracteres" },
+    ]);
+  });
+
+  test("@spec:AC-004 e-mail com espaços e maiúsculas é tratado como o mesmo e-mail", async () => {
+    const first = await request(app)
+      .post("/auth/register")
+      .send({ ...validRegisterData, email: " Ana@Exemplo.com " });
+    const second = await request(app).post("/auth/register").send(validRegisterData);
+
+    assert.equal(first.status, 201);
+    assert.equal(first.body.email, "ana@exemplo.com");
+    assert.equal(second.status, 409);
+  });
+
+  test("@spec:AC-005 e-mail já cadastrado responde 409", async () => {
+    await request(app).post("/auth/register").send(validRegisterData);
+
+    const response = await request(app).post("/auth/register").send(validRegisterData);
+
+    assert.equal(response.status, 409);
+    assert.equal(response.body.message, "E-mail já cadastrado");
+  });
+
+  test("@spec:AC-006 o banco guarda um hash Argon2id, nunca a senha", async () => {
+    await request(app).post("/auth/register").send(validRegisterData);
+
+    const savedUser = await prisma.user.findUniqueOrThrow({ where: { email: "ana@exemplo.com" } });
+
+    assert.ok(savedUser.passwordHash.startsWith("$argon2id$"));
+    assert.notEqual(savedUser.passwordHash, validPassword);
+  });
+
+  test("@spec:AC-012 o campo role enviado no cadastro é ignorado (sempre CUSTOMER)", async () => {
+    const response = await request(app)
+      .post("/auth/register")
+      .send({ ...validRegisterData, role: "ADMIN" });
+
+    const savedUser = await prisma.user.findUniqueOrThrow({ where: { id: response.body.id } });
+
+    assert.equal(response.status, 201);
+    assert.equal(savedUser.role, "CUSTOMER");
+  });
+
+  test("corpo que não é JSON é recusado com 422", async () => {
+    const response = await request(app)
+      .post("/auth/register")
+      .type("form")
+      .send("name=Ana&email=ana@exemplo.com");
+
+    assert.equal(response.status, 422);
+  });
+});

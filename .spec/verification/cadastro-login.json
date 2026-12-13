@@ -1,30 +1,45 @@
 {
   "feature": "cadastro-login",
-  "timestamp": "2026-12-13T21:19:57.050Z",
-  "gitRev": "925ac03",
+  "timestamp": "2026-12-13T21:21:23.172Z",
+  "gitRev": "37467db",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 15,
+  "testsParsed": 24,
   "results": {
+    "AC-001": {
+      "status": "pass",
+      "testName": "@spec:AC-001 cadastro com dados válidos cria a conta e não expõe a senha",
+      "method": "tap"
+    },
     "AC-002": {
       "status": "pass",
-      "testName": "@spec:AC-002 e-mail sem formato válido é recusado com aviso no campo email",
+      "testName": "@spec:AC-002 e-mail sem formato válido responde 422 com aviso no campo email",
       "method": "tap"
     },
     "AC-003": {
       "status": "pass",
-      "testName": "@spec:AC-003 senha com menos de 8 caracteres é recusada com aviso no campo password",
+      "testName": "@spec:AC-003 senha curta responde 422 com aviso no campo password",
       "method": "tap"
     },
     "AC-004": {
       "status": "pass",
-      "testName": "@spec:AC-004 e-mail é salvo sem espaços e em minúsculas",
+      "testName": "@spec:AC-004 e-mail com espaços e maiúsculas é tratado como o mesmo e-mail",
+      "method": "tap"
+    },
+    "AC-005": {
+      "status": "pass",
+      "testName": "@spec:AC-005 e-mail já cadastrado responde 409",
+      "method": "tap"
+    },
+    "AC-006": {
+      "status": "pass",
+      "testName": "@spec:AC-006 o banco guarda um hash Argon2id, nunca a senha",
       "method": "tap"
     },
     "AC-012": {
       "status": "pass",
-      "testName": "@spec:AC-012 o campo role enviado no cadastro é descartado",
+      "testName": "@spec:AC-012 o campo role enviado no cadastro é ignorado (sempre CUSTOMER)",
       "method": "tap"
     }
   },

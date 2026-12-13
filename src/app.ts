@@ -1,12 +1,31 @@
 import express from "express";
 import { healthRoutes } from "./modules/health/health.routes.js";
+import { UsersController } from "./modules/users/users.controller.js";
+import { PrismaUsersRepository } from "./modules/users/users.repository.js";
+import { createAuthRoutes } from "./modules/users/users.routes.js";
+import { UsersService } from "./modules/users/users.service.js";
+import { passwordHasher } from "./shared/auth/password-hasher.js";
+import { prisma } from "./shared/database/prisma.js";
 import { errorHandler } from "./shared/http/error-handler.js";
 
-export const app = express();
+// createApp monta a aplicação e devolve o Express pronto, sem abrir a porta.
+// O server.ts chama createApp() e faz o listen; os testes chamam createApp()
+// e usam o supertest, sem precisar subir o servidor.
+export function createApp() {
+  const app = express();
 
-app.use(express.json());
+  app.use(express.json());
 
-// Registre aqui as rotas de cada módulo (users, catalog, subscriptions, payments, downloads).
-app.use("/health", healthRoutes);
+  // Montagem do módulo de usuários: repository → service → controller.
+  const usersRepository = new PrismaUsersRepository(prisma);
+  const usersService = new UsersService(usersRepository, passwordHasher);
+  const usersController = new UsersController(usersService);
 
-app.use(errorHandler);
+  // Rotas públicas.
+  app.use("/health", healthRoutes);
+  app.use("/auth", createAuthRoutes(usersController));
+
+  app.use(errorHandler);
+
+  return app;
+}
