@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { after, beforeEach, describe, test } from "node:test";
 import request from "supertest";
 import { createApp } from "../../app.js";
+import { hashSessionToken } from "../../shared/auth/session.service.js";
 import { prisma } from "../../shared/database/prisma.js";
+import { createUserAndLogin } from "../../../test/helpers/auth.js";
 import { cleanDatabase, disconnectDatabase } from "../../../test/helpers/database.js";
 
 // Testes de integração: requisições HTTP de verdade contra o app e o banco de teste.
@@ -145,5 +147,64 @@ describe("POST /auth/login", () => {
       .send({ email: " ANA@exemplo.com ", password: validPassword });
 
     assert.equal(response.status, 200);
+  });
+});
+
+describe("GET /users/me", () => {
+  test("com sessão válida, devolve os dados de quem está logado", async () => {
+    const { user, cookie } = await createUserAndLogin(app);
+
+    const response = await request(app).get("/users/me").set("Cookie", cookie);
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body, user);
+  });
+
+  test("@spec:AC-009 sem cookie, com cookie inventado ou com sessão vencida, o acesso é negado com 401", async () => {
+    const { user } = await createUserAndLogin(app);
+
+    // Sessão vencida: gravada direto no banco com data de validade no passado.
+    await prisma.session.create({
+      data: {
+        tokenHash: hashSessionToken("token-de-sessao-vencida"),
+        userId: user.id,
+        expiresAt: new Date(Date.now() - 60_000),
+      },
+    });
+
+    const withoutCookie = await request(app).get("/users/me");
+    const withInventedCookie = await request(app).get("/users/me").set("Cookie", "sid=cookie-inventado");
+    const withExpiredSession = await request(app).get("/users/me").set("Cookie", "sid=token-de-sessao-vencida");
+
+    assert.equal(withoutCookie.status, 401);
+    assert.equal(withInventedCookie.status, 401);
+    assert.equal(withExpiredSession.status, 401);
+  });
+});
+
+describe("POST /auth/logout", () => {
+  test("@spec:AC-010 depois do logout, o mesmo cookie não funciona mais", async () => {
+    const { cookie } = await createUserAndLogin(app);
+
+    const logoutResponse = await request(app).post("/auth/logout").set("Cookie", cookie);
+    const meResponse = await request(app).get("/users/me").set("Cookie", cookie);
+
+    assert.equal(logoutResponse.status, 204);
+    assert.match(logoutResponse.headers["set-cookie"]?.[0] ?? "", /^sid=;/); // o cookie é apagado no navegador
+    assert.equal(meResponse.status, 401);
+  });
+
+  test("logout sem estar logado também responde 204", async () => {
+    const response = await request(app).post("/auth/logout");
+
+    assert.equal(response.status, 204);
+  });
+});
+
+describe("negar por padrão", () => {
+  test("uma rota qualquer de /users sem cookie responde 401, mesmo que ela não exista", async () => {
+    const response = await request(app).get("/users/rota-que-ainda-nao-existe");
+
+    assert.equal(response.status, 401);
   });
 });

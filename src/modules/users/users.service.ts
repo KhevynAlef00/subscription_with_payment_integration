@@ -70,6 +70,23 @@ export class UsersService {
     return { user: toPublicUser(user), sessionToken: session.token };
   }
 
+  // Sair: apaga a sessão, se houver uma. Sair sem estar logado não é erro.
+  async logoutUser(sessionToken: string | undefined) {
+    if (sessionToken) {
+      await this.sessionService.deleteSession(sessionToken);
+    }
+  }
+
+  async getUserById(id: string): Promise<PublicUser> {
+    const user = await this.usersRepository.findById(id);
+
+    if (!user) {
+      throw new AppError("Usuário não encontrado", 404);
+    }
+
+    return toPublicUser(user);
+  }
+
   private getFakePasswordHash() {
     this.fakePasswordHash ??= this.passwordHasher.hashPassword("hash-falso-para-igualar-o-tempo");
     return this.fakePasswordHash;

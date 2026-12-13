@@ -3,9 +3,10 @@ import express from "express";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { UsersController } from "./modules/users/users.controller.js";
 import { PrismaUsersRepository } from "./modules/users/users.repository.js";
-import { createAuthRoutes } from "./modules/users/users.routes.js";
+import { createAuthRoutes, createUsersRoutes } from "./modules/users/users.routes.js";
 import { UsersService } from "./modules/users/users.service.js";
 import { passwordHasher } from "./shared/auth/password-hasher.js";
+import { createRequireAuth } from "./shared/auth/require-auth.js";
 import { PrismaSessionsRepository } from "./shared/auth/session.repository.js";
 import { SessionService } from "./shared/auth/session.service.js";
 import { prisma } from "./shared/database/prisma.js";
@@ -22,6 +23,7 @@ export function createApp() {
 
   // Peças de autenticação compartilhadas.
   const sessionService = new SessionService(new PrismaSessionsRepository(prisma));
+  const requireAuth = createRequireAuth(sessionService);
 
   // Montagem do módulo de usuários: repository → service → controller.
   const usersRepository = new PrismaUsersRepository(prisma);
@@ -31,6 +33,9 @@ export function createApp() {
   // Rotas públicas.
   app.use("/health", healthRoutes);
   app.use("/auth", createAuthRoutes(usersController));
+
+  // Rotas protegidas: cada router aplica o requireAuth em todas as suas rotas.
+  app.use("/users", createUsersRoutes(usersController, requireAuth));
 
   app.use(errorHandler);
 

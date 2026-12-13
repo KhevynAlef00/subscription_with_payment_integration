@@ -1,5 +1,10 @@
 import type { Request, Response } from "express";
-import { SESSION_COOKIE_NAME, sessionCookieOptionsWithMaxAge } from "../../shared/auth/session-cookie.js";
+import { getLoggedUser } from "../../shared/auth/require-auth.js";
+import {
+  SESSION_COOKIE_NAME,
+  sessionCookieOptions,
+  sessionCookieOptionsWithMaxAge,
+} from "../../shared/auth/session-cookie.js";
 import { loginSchema, registerSchema } from "./users.schema.js";
 import type { UsersService } from "./users.service.js";
 
@@ -22,6 +27,21 @@ export class UsersController {
     const { user, sessionToken } = await this.usersService.loginUser(data);
 
     res.cookie(SESSION_COOKIE_NAME, sessionToken, sessionCookieOptionsWithMaxAge);
+    res.status(200).json(user);
+  };
+
+  logout = async (req: Request, res: Response) => {
+    const sessionToken: unknown = req.cookies?.[SESSION_COOKIE_NAME];
+    await this.usersService.logoutUser(typeof sessionToken === "string" ? sessionToken : undefined);
+
+    res.clearCookie(SESSION_COOKIE_NAME, sessionCookieOptions);
+    res.status(204).send();
+  };
+
+  // Rota protegida: o requireAuth já garantiu que existe alguém logado.
+  getMe = async (req: Request, res: Response) => {
+    const user = await this.usersService.getUserById(getLoggedUser(req).id);
+
     res.status(200).json(user);
   };
 }

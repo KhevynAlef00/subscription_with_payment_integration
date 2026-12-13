@@ -1,11 +1,11 @@
 {
   "feature": "cadastro-login",
-  "timestamp": "2026-12-13T21:23:01.570Z",
-  "gitRev": "b079a2e",
+  "timestamp": "2026-12-13T21:23:51.816Z",
+  "gitRev": "34628ec",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 34,
+  "testsParsed": 42,
   "results": {
     "AC-001": {
       "status": "pass",
@@ -50,6 +50,16 @@
     "AC-008": {
       "status": "pass",
       "testName": "@spec:AC-008 senha errada e e-mail inexistente recebem a mesma resposta 401",
+      "method": "tap"
+    },
+    "AC-009": {
+      "status": "pass",
+      "testName": "@spec:AC-009 sem cookie, com cookie inventado ou com sessão vencida, o acesso é negado com 401",
+      "method": "tap"
+    },
+    "AC-010": {
+      "status": "pass",
+      "testName": "@spec:AC-010 depois do logout, o mesmo cookie não funciona mais",
       "method": "tap"
     }
   },

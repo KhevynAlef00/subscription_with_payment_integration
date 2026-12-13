@@ -54,7 +54,7 @@
 - Arquivos: src/shared/auth/session.service.ts, src/shared/auth/session.service.test.ts, src/shared/auth/session.repository.ts, src/shared/auth/session-cookie.ts, src/modules/users/users.schema.test.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, src/app.ts
 - Notas: TDD-002 §5.4 e etapa 5. Nova dependência: `cookie-parser` (e `@types/cookie-parser`). O token é aleatório (32 bytes) e o banco guarda só o SHA-256 dele. A sessão vale 30 dias. Para e-mail inexistente, o login confere a senha contra um hash falso, para que o tempo de resposta não revele se o e-mail existe. Commit: `feat(auth): login com sessão em cookie HttpOnly`.
 
-## T-006 — Área logada e logout [pendente]
+## T-006 — Área logada e logout [concluida]
 
 - Refs: AC-009, AC-010
 - Arquivos: src/shared/auth/require-auth.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, test/helpers/auth.ts
