@@ -10,5 +10,15 @@
   ],
   "srcGlobs": [
     "src/**"
+  ],
+  "ignoreGlobs": [
+    "node_modules/**",
+    ".git/**",
+    "dist/**",
+    "build/**",
+    "coverage/**",
+    ".spec/**",
+    "src/generated/**",
+    "**/.gitkeep"
   ]
 }

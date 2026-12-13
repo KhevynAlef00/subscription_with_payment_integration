@@ -1,7 +1,7 @@
 # Spec: Cadastro e login
 
 > feature: cadastro-login
-> status: pronta
+> status: auditada
 
 <!--
   Como ler este arquivo (o formato é verificado por `onp-spec audit`):

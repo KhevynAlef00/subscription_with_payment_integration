@@ -176,181 +176,199 @@
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/browser.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.035Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/generated/prisma/client.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/client.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/generated/prisma/commonInputTypes.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/commonInputTypes.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/generated/prisma/enums.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/enums.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/generated/prisma/internal/class.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/internal/class.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/generated/prisma/internal/prismaNamespace.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/internal/prismaNamespace.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/generated/prisma/internal/prismaNamespaceBrowser.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/internal/prismaNamespaceBrowser.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/generated/prisma/models.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/generated/prisma/models.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/modules/catalog/.gitkeep": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/modules/catalog/.gitkeep",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/modules/downloads/.gitkeep": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/modules/downloads/.gitkeep",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/modules/health/health.controller.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/modules/health/health.controller.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/modules/health/health.routes.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/modules/health/health.routes.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/modules/payments/.gitkeep": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/modules/payments/.gitkeep",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/modules/subscriptions/.gitkeep": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/modules/subscriptions/.gitkeep",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/modules/users/.gitkeep": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/modules/users/.gitkeep",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/shared/config/env.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/shared/config/env.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/shared/database/prisma.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/shared/database/prisma.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/shared/errors/app-error.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/shared/errors/app-error.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/shared/queue/connection.ts": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/shared/queue/connection.ts",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     },
     "ARQUIVO_ORFAO::—::src/workers/.gitkeep": {
       "codigo": "ARQUIVO_ORFAO",
       "feature": "—",
       "ref": "src/workers/.gitkeep",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-13T20:58:26.334Z",
-      "ultimaVez": "2026-12-13T21:10:22.699Z",
-      "gitRev": "ec6f765"
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/models/Session.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/models/Session.ts",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-13T21:25:20.036Z",
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
+    },
+    "ARQUIVO_ORFAO::—::src/generated/prisma/models/User.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/generated/prisma/models/User.ts",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-13T21:25:20.036Z",
+      "ultimaVez": "2026-12-13T21:25:20.036Z",
+      "gitRev": "bd7a5c9"
     }
   }
 }

@@ -71,3 +71,10 @@
 - Refs: US-001, US-002, US-003
 - Arquivos: README.md
 - Notas: TDD-002 etapa 8. Documentar as rotas, como rodar os testes (incluindo a criação do banco de teste) e as limitações conhecidas: enumeração pelo `409` (ASM-003) e rate limit em memória. Revisão manual. Commit: `docs: cadastro e login no README`.
+
+## T-009 — Esqueleto herdado do backend (registro) [concluida]
+
+- Refs: US-001, US-002, US-003
+- Arquivos: src/shared/config/env.ts, src/shared/database/prisma.ts, src/shared/errors/app-error.ts, src/modules/health/health.controller.ts, src/modules/health/health.routes.ts, src/shared/queue/connection.ts
+- Notas: tarefa de registro, sem código novo. Estes arquivos vieram do esqueleto do backend (commit `6e24e99`, RFC-001), antes desta spec, e o audit exige que todo código esteja ligado a uma tarefa. `env.ts`, `prisma.ts`, `app-error.ts` e o health são usados por esta feature. O `queue/connection.ts` (Redis/BullMQ) **não** é usado pelo cadastro e login: fica aqui só até existir a spec dos workers, que deve passar a mapeá-lo. O código gerado pelo Prisma (`src/generated/**`) e os `.gitkeep` estão em `ignoreGlobs` no `onpspec.config.json`, porque não são código escrito à mão.
+
