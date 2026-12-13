@@ -113,6 +113,8 @@ scripts/
 assets/spreadsheets/          # 1 ou 2 planilhas de exemplo (.xlsx) para a demonstração
 ```
 
+**Estilo CMSR:** a árvore acima mostra as peças principais. Cada módulo segue o estilo CMSR definido no [TDD-002 §5.1](TDD-002-cadastro-login.md#51-componentes): além de rotas, service e repository, tem um `<modulo>.controller.ts` e, quando recebe dados, um `<modulo>.schema.ts` com a validação Zod (ex.: `planId` do checkout). Os nomes finais de cada arquivo ficam na spec de cada parte.
+
 **Interface do gateway** (o que o domínio conhece; o SDK fica escondido):
 
 ```ts

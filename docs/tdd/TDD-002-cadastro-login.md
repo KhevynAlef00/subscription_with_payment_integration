@@ -15,7 +15,7 @@
 | Responsável técnico | Khevyn Alef |
 | Revisores | Khevyn Alef |
 | Data | 2026-12-13 |
-| Versão | 1.0 |
+| Versão | 1.1 |
 | Estado | Revisado |
 
 ## 2. Contexto e sistema atual
@@ -68,7 +68,7 @@ src/
     users.controller.ts    # valida com Zod, chama o service, monta a resposta e o cookie
     users.service.ts       # register, login, logout, getMe (sem Express e sem Prisma)
     users.repository.ts    # interface UsersRepository + implementação Prisma
-    users.dto.ts           # schemas Zod: registerSchema, loginSchema
+    users.schema.ts        # schemas Zod: registerSchema, loginSchema
   shared/auth/
     password-hasher.ts     # interface PasswordHasher { hash, verify } + implementação argon2
     session.service.ts     # create, resolve, revoke (token → hash → tabela sessions)
@@ -77,6 +77,18 @@ src/
 ```
 
 A dependência segue a RFC-001: controller → service → repository. O service recebe `UsersRepository`, `PasswordHasher` e `SessionService` por parâmetro do construtor. Assim, ele é testável sem HTTP.
+
+**Estilo de arquitetura: CMSR.** O projeto inteiro (este TDD, o TDD-003 e os próximos) organiza cada módulo em **C**ontroller, **M**odel, **S**ervice, **R**epository e **S**chemas. É a forma concreta da Opção A1 da RFC-001:
+
+| Camada | Onde fica | Responsabilidade |
+|---|---|---|
+| Controller | `<modulo>.controller.ts` | Recebe a requisição, valida com o schema, chama o service e devolve a resposta |
+| Model | `prisma/schema.prisma` | Tabelas do banco. O Prisma gera os tipos, então não há arquivo de model por módulo |
+| Service | `<modulo>.service.ts` | Regras de negócio, sem Express e sem Prisma |
+| Repository | `<modulo>.repository.ts` | Única camada que acessa o banco |
+| Schemas | `<modulo>.schema.ts` | Validação de entrada com Zod |
+
+O arquivo `<modulo>.routes.ts` só liga cada URL a um método do controller. Por ser um projeto de aprendizado, pastas, arquivos e funções usam nomes simples e autoexplicativos (ex.: `registerUser`, `hashPassword`). Decisão de Khevyn Alef em 2026-12-13; na v1.0 deste TDD, o arquivo de schemas se chamava `users.dto.ts`.
 
 **`app.ts` vira uma fábrica:** `createApp(deps)` monta o Express com as dependências recebidas. Hoje, `app.ts` exporta uma instância pronta. `server.ts` chama `createApp` com as implementações reais, e os testes chamam com as de teste. Exemplos: limite de tentativas ligado ou desligado neste TDD; gateway de pagamento falso no TDD-003. Sem isso, os testes não conseguem trocar uma peça sem *mock* de módulo.
 
@@ -93,7 +105,7 @@ A dependência segue a RFC-001: controller → service → repository. O service
 
 O cadastro **não** faz login automático. O cliente chama `/auth/login` em seguida, o que deixa um único caminho de criação de sessão.
 
-### 5.3 Regras de validação (Zod, `users.dto.ts`)
+### 5.3 Regras de validação (Zod, `users.schema.ts`)
 
 | Campo | Regra | Mensagem |
 |---|---|---|
@@ -219,7 +231,7 @@ As etapas são sequenciais: cada uma usa a anterior. Só a 7 pode ser feita em p
 
 | Camada | Arquivo | Critérios |
 |---|---|---|
-| Unitário | `src/modules/users/users.dto.test.ts` | AC-AUTH-02, 03, 04, 12 (schemas Zod sem HTTP) |
+| Unitário | `src/modules/users/users.schema.test.ts` | AC-AUTH-02, 03, 04, 12 (schemas Zod sem HTTP) |
 | Unitário | `src/shared/auth/session.service.test.ts` | Token aleatório, hash diferente do token, expiração |
 | Integração | `src/modules/users/users.routes.test.ts` | AC-AUTH-01 a 12, via `supertest` contra o `app` e o banco de teste |
 
@@ -331,3 +343,4 @@ RFC-001 (camadas, Zod, Prisma) ───────┘                         
 | Revisor | Data | Decisão |
 |---|---|---|
 | Khevyn Alef | 2026-12-13 | Escopo v1 e validação de formato aprovados (RFC-002) |
+| Khevyn Alef | 2026-12-13 | v1.1: estilo CMSR registrado no §5.1; `users.dto.ts` passa a se chamar `users.schema.ts` |
