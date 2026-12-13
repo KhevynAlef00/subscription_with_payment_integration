@@ -1,5 +1,8 @@
 Autor: Khevyn Alef
-Referencia: 000-projeto-acompanhado-video-luidpadre
+
+Referencia: [000-projeto-acompanhado-video-luidpadre](000-projeto-acompanhado-video-luidpadre.md)
+
+Documentos derivados: [RFC-001](../rfc/RFC-001-stack-e-arquitetura.md) (stack e arquitetura)
 
 
 

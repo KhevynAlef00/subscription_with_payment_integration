@@ -9,7 +9,7 @@
 | **Contributors** | n/a (projeto individual) |
 | **Informed** | Avaliadores técnicos que lerem o repositório (PRD-000 §4.1) |
 | **Due Date** | TBD (precisa estar decidida antes do TDD dos módulos `payments` e `subscriptions`) |
-| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · seção "Referências" |
+| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · **TDD: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md)** · seção "Referências" |
 | **Criado em** | 2026-12-13 |
 | **Última atualização** | 2026-12-13 |
 
@@ -366,10 +366,10 @@ Por que o `--import tsx`: o código importa com extensão `.js` (`import ... fro
 | 3. Confirmar W1 (síncrono) ou W2 (worker) | Khevyn Alef | 2026-12-13 | COMPLETE: W1 |
 | 4. Decidir se `past_due` mantém o acesso (período de graça) ou não | Khevyn Alef | 2026-12-13 | COMPLETE: não mantém |
 | 5. Escolher a ferramenta de testes (Vitest ou `node --test`) e alinhar RFC-001 e `onpspec.config.json` | Khevyn Alef | 2026-12-13 | COMPLETE: `node --test` com `tsx` |
-| 6. Criar conta Stripe de teste, instalar a Stripe CLI e validar `stripe listen` + `stripe trigger checkout.session.completed` localmente | Driver | Antes do TDD | NOT STARTED |
-| 7. Confirmar na documentação, na versão da API fixada, os campos de período e a política de reenvio no modo de teste (Premissa 5) | Driver | Antes do TDD | NOT STARTED |
-| 8. Reunião de decisão e preenchimento da seção "Resultado" | Driver | TBD | NOT STARTED |
-| 9. Escrever o TDD dos módulos `payments` e `subscriptions` (schema, rotas, `processStripeEvent`, matriz de testes) | Driver | Após aprovação | NOT STARTED |
+| 6. Criar conta Stripe de teste, instalar a Stripe CLI e validar `stripe listen` + `stripe trigger checkout.session.completed` localmente | Khevyn Alef | Antes de implementar (etapa 1 do TDD-003) | NOT STARTED |
+| 7. Confirmar na documentação, na versão da API fixada, os campos de período e a política de reenvio no modo de teste (Premissa 5) | Khevyn Alef | Antes de implementar (etapa 1 do TDD-003) | NOT STARTED |
+| 8. Reunião de decisão e preenchimento da seção "Resultado" | Khevyn Alef | 2026-12-13 | COMPLETE |
+| 9. Escrever o TDD dos módulos `payments` e `subscriptions` (schema, rotas, `processStripeEvent`, matriz de testes) | Khevyn Alef | 2026-12-13 | COMPLETE: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) |
 | 10. Publicar o repositório no GitHub e configurar o CI (GitHub Actions). O CI só roda no GitHub, então depende dessa publicação; até lá, os testes rodam localmente com `npm test` | Khevyn Alef | Quando o repositório for para o GitHub | NOT STARTED |
 
 ---
@@ -401,9 +401,9 @@ Todas as escolhas tiveram a maior nota nos critérios, exceto W1, que empatou te
 
 **Follow-up:**
 - [x] Escolher a ferramenta de testes (Action Item 5)
-- [ ] Criar o TDD de `payments` e `subscriptions`
+- [x] Criar o TDD de `payments` e `subscriptions`: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md)
 - [ ] Atualizar o README (como rodar, como testar, limitações conhecidas)
-- [ ] Atualizar a RFC-001 (follow-up "RFC de pagamento" → esta RFC)
+- [x] Atualizar a RFC-001 (follow-up "RFC de pagamento" → esta RFC; webhooks na requisição)
 - [ ] Revisar a decisão quando alguma premissa for invalidada
 
 ---

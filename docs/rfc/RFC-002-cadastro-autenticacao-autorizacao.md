@@ -9,13 +9,13 @@
 | **Contributors** | n/a (projeto individual) |
 | **Informed** | Avaliadores técnicos que lerem o repositório (PRD-000 §4.1) |
 | **Due Date** | 2026-12-13 |
-| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre) · [PRD-002](../prds/002-fluxo-cadastro-cliente-v2.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · seção "Referências" |
+| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-002](../prds/002-fluxo-cadastro-cliente-v2.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · **TDD: [TDD-002](../tdd/TDD-002-cadastro-login.md)** · seção "Referências" |
 | **Criado em** | 2026-12-09 |
 | **Última atualização** | 2026-12-13 |
 
 > **Numeração:** a RFC-001 reservou o número 002 para "provedor de pagamento e modelo de assinatura". Esta RFC usa o 002 para acompanhar o PRD-002. A RFC de pagamento passa a ser a **RFC-003**.
 
-> **Revisão de 2026-12-13 (leia antes):** depois desta RFC foi escrito o [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre), que define o projeto como portfólio, com Stripe em modo de teste e sem clientes reais, e cujo Princípio 1 é *"pequeno, bem organizado e consistente vence grande e incompleto"*. Por isso a **v1 usa só cadastro e login com e-mail e senha simples**. A análise completa abaixo continua válida como **plano de evolução** (Google, verificação de e-mail, 2FA, passkeys, staff). A decisão da v1 e o que ficou para depois estão em **"Resultado"**.
+> **Revisão de 2026-12-13 (leia antes):** depois desta RFC foi escrito o [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md), que define o projeto como portfólio, com Stripe em modo de teste e sem clientes reais, e cujo Princípio 1 é *"pequeno, bem organizado e consistente vence grande e incompleto"*. Por isso a **v1 usa só cadastro e login com e-mail e senha simples**. A análise completa abaixo continua válida como **plano de evolução** (Google, verificação de e-mail, 2FA, passkeys, staff). A decisão da v1 e o que ficou para depois estão em **"Resultado"**.
 
 ---
 
@@ -36,7 +36,7 @@ O produto vende assinaturas para um público amplo (PRD-001: quem quer trocar h�
 
 **Por que agora**
 - O model `User` é a primeira tabela do sistema, e assinatura, pagamento e downloads apontam para ela. Mudar a identidade depois exige migração de dados.
-- A integração de pagamento (RFC-003) precisa saber quem é o cliente e se o e-mail foi verificado antes do checkout.
+- A integração de pagamento (RFC-003) precisa saber quem é o cliente e se o e-mail foi verificado antes do checkout. *(v1: sem verificação de e-mail; ver "Resultado".)*
 - Sessões e permissões entram em todos os controllers; definir o padrão agora evita retrabalho em cada módulo.
 
 **O que acontece se não decidirmos**
@@ -90,7 +90,7 @@ Definidos **antes** das opções. Cada opção recebe nota de **1 a 5** por crit
 **Must-haves** (eliminam a opção se não forem atendidos):
 - **M1.** Senhas nunca em texto puro nem com hash rápido: **Argon2id** (ou bcrypt/scrypt com custo adequado), conforme o OWASP Password Storage Cheat Sheet.
 - **M2.** Sessões **revogáveis** (logout em todos os dispositivos, encerramento após troca de senha).
-- **M3.** **E-mail verificado** antes do primeiro checkout e de qualquer download pago.
+- **M3.** **E-mail verificado** antes do primeiro checkout e de qualquer download pago. *(Flexibilizado na v1; ver "Resultado".)*
 - **M4.** Conformidade com a **LGPD**: coleta mínima de dados, base legal registrada, exclusão de conta sob pedido e dados guardados em infraestrutura sob nosso controle ou com contrato de operador.
 - **M5.** Proteção contra força bruta: *rate limit* por IP e por conta, e respostas que não revelem se um e-mail está cadastrado.
 
@@ -303,7 +303,7 @@ Misturar as duas, por exemplo criando um papel "assinante", é um erro comum: o 
 ### Recomendação: Z1 ⭐
 
 1. **Papéis (RBAC), fixos no código:** `CUSTOMER` (padrão do cadastro self-service), `SUPPORT` e `ADMIN`. O cadastro self-service **nunca** cria um papel diferente de `CUSTOMER`, e o campo de papel nunca é aceito no corpo da requisição (proteção contra *mass assignment*). Papéis de staff são atribuídos no fluxo interno, que fica fora desta RFC.
-2. **Entitlements derivados da assinatura:** o acesso a planilhas pagas é calculado a partir do estado da assinatura (ativa, em período de graça, cancelada com acesso até o fim do ciclo, inadimplente), que vem do módulo `subscriptions` e dos webhooks de pagamento. A regra vive no service de `subscriptions`, por exemplo `canDownload(userId, spreadsheetId)`, e não no usuário.
+2. **Entitlements derivados da assinatura:** o acesso a planilhas pagas é calculado a partir do estado da assinatura (ativa, em período de graça, cancelada com acesso até o fim do ciclo, inadimplente; *a RFC-003, Parte 5, decidiu que não há período de graça na v1*), que vem do módulo `subscriptions` e dos webhooks de pagamento. A regra vive no service de `subscriptions`, por exemplo `canDownload(userId, spreadsheetId)`, e não no usuário.
 3. **Checagem de dono:** todo recurso do cliente (perfil, downloads, faturas) é buscado **filtrando pelo `userId` da sessão** no repository (`where: { id, userId }`), nunca só pelo ID da URL. É a principal defesa contra IDOR (acessar o recurso de outra pessoa trocando o ID).
 4. **Negar por padrão:** todo grupo de rotas declara um middleware `requireAuth` e, quando for o caso, `requireRole(...)`. Rotas públicas (catálogo, preços, health) ficam numa lista explícita. Um teste automatizado percorre as rotas registradas e falha se alguma rota não pública estiver sem `requireAuth`.
 5. **Funções de política por módulo** (ex.: `subscriptionPolicy.canCancel(actor, subscription)`), puras e testáveis sem HTTP nem banco, seguindo a arquitetura em camadas da RFC-001.
@@ -315,7 +315,7 @@ Misturar as duas, por exemplo criando um papel "assinante", é um erro comum: o 
 |---|---|---|---|---|---|
 | Ver catálogo e preços | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Ver e editar o próprio perfil | ❌ | ✅ | ✅ | n/a | n/a |
-| Assinar / checkout | ❌ | ✅ (e-mail verificado) | n/a | ❌ | ❌ |
+| Assinar / checkout | ❌ | ✅ (e-mail verificado; *v1: basta estar logado*) | n/a | ❌ | ❌ |
 | Baixar planilhas pagas | ❌ | ❌ | ✅ (do próprio plano) | ❌ | ❌ |
 | Cancelar a própria assinatura | ❌ | n/a | ✅ (sem step-up) | ❌ | ❌ |
 | Ver dados de um cliente | ❌ | ❌ | ❌ | ✅ (auditado) | ✅ (auditado) |
@@ -352,7 +352,7 @@ Misturar as duas, por exemplo criando um papel "assinante", é um erro comum: o 
 | 4. Revisar a matriz de autorização (período de graça, acesso após cancelamento) | Khevyn Alef | 2026-12-13 | COMPLETE: decidido na RFC-003, Parte 5 |
 | 5. Redigir termos de uso e política de privacidade | Khevyn Alef | Só se o projeto for para produção | NOT STARTED |
 | 6. Reunião de decisão e preenchimento da seção "Resultado" | Khevyn Alef | 2026-12-13 | COMPLETE |
-| 7. Escrever o TDD do módulo `users`/`auth` (models Prisma, rotas, middlewares, testes) | Khevyn Alef | Após aprovação | NOT STARTED |
+| 7. Escrever o TDD do módulo `users`/`auth` (models Prisma, rotas, middlewares, testes) | Khevyn Alef | 2026-12-13 | COMPLETE: [TDD-002](../tdd/TDD-002-cadastro-login.md) |
 | 8. Atualizar a RFC-001: a RFC de pagamento passa a ser a RFC-003 | Khevyn Alef | 2026-12-13 | COMPLETE |
 
 **Nota:** aprovada esta RFC, o próximo passo é o TDD de implementação. Esta RFC decide *o que* e *por quê*; o TDD decide *como* (schema, endpoints, testes de cada critério de aceite).
@@ -366,7 +366,7 @@ Misturar as duas, por exemplo criando um papel "assinante", é um erro comum: o 
 | Entra na v1 | Fica para depois (plano de evolução: as Partes 1 a 4 acima) |
 |---|---|
 | Cadastro com nome, e-mail e senha | Login com Google (C2) |
-| **Validação de formato com Zod** no cadastro e no login, antes de qualquer acesso ao banco: e-mail com formato válido (ex.: tem `@` e domínio), normalizado (sem espaços, minúsculo); senha com **no mínimo 8 caracteres** e no máximo 64, sem regras de composição; nome obrigatório. Entrada inválida → `400` com a lista de campos com erro | Verificação de que o e-mail existe e pertence à pessoa |
+| **Validação de formato com Zod** no cadastro e no login, antes de qualquer acesso ao banco: e-mail com formato válido (ex.: tem `@` e domínio), normalizado (sem espaços, minúsculo); senha com **no mínimo 8 caracteres** e no máximo 64, sem regras de composição; nome obrigatório. Entrada inválida → `422` com a lista de campos com erro (mesmo código que o error handler global já usa para erros de validação) | Verificação de que o e-mail existe e pertence à pessoa |
 | Senha guardada com hash **Argon2id** (must-have M1 mantido) | Verificação de e-mail (C1 completo) |
 | Login com mensagem genérica ("e-mail ou senha inválidos") | Recuperação de senha ("esqueci a senha") |
 | *Rate limit* simples no login e no cadastro, em memória | 2FA, *step-up*, passkeys |
@@ -390,7 +390,7 @@ O PRD-000 definiu que o valor do projeto está na integração de pagamento e no
 - A autenticação fica atrás de `shared/auth`, para que trocar por Better Auth (B1) depois não afete controllers e services.
 
 **Follow-up:**
-- [ ] Criar o TDD do módulo `users`/`auth` com o escopo da v1
+- [x] Criar o TDD do módulo `users`/`auth` com o escopo da v1: [TDD-002](../tdd/TDD-002-cadastro-login.md)
 - [ ] Listar no README as limitações desta v1 (sem verificação de e-mail, sem recuperação de senha, sem 2FA)
 - [x] Atualizar a RFC-001 (RFC de pagamento = RFC-003)
 

@@ -3,6 +3,21 @@
 Backend da plataforma de assinatura de planilhas Excel (alimentação, treinos e hábitos).
 Stack e arquitetura decididas na [RFC-001](docs/rfc/RFC-001-stack-e-arquitetura.md).
 
+## Documentação do projeto
+
+| Tipo | Documento | Assunto |
+|---|---|---|
+| PRD | [PRD-000](docs/prds/000-projeto-acompanhado-video-luidpadre.md) | Referência do projeto: o quê, por quê e para quem |
+| PRD | [PRD-001](docs/prds/001-definicoes-iniciais-produto.md) | Definições iniciais do produto |
+| PRD | [PRD-002](docs/prds/002-fluxo-cadastro-cliente-v2.md) | Cadastro do cliente |
+| RFC | [RFC-001](docs/rfc/RFC-001-stack-e-arquitetura.md) | Stack e arquitetura |
+| RFC | [RFC-002](docs/rfc/RFC-002-cadastro-autenticacao-autorizacao.md) | Cadastro e login (v1: e-mail e senha) |
+| RFC | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md) | Integração com o Stripe |
+| TDD | [TDD-002](docs/tdd/TDD-002-cadastro-login.md) | Implementação do cadastro e login |
+| TDD | [TDD-003](docs/tdd/TDD-003-pagamentos-assinaturas.md) | Implementação de pagamentos e assinaturas |
+
+Autor: Khevyn Alef
+
 **Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod
 
 ## Como rodar
@@ -36,7 +51,7 @@ src/
     database/prisma.ts       # Prisma Client
     queue/connection.ts      # Conexão Redis para o BullMQ
     errors/ http/            # AppError e error handler global
-  workers/                   # Processos separados para trabalho pesado (gerar .xlsx, webhooks)
+  workers/                   # Processos separados para trabalho pesado (gerar .xlsx). Webhooks são processados na requisição (RFC-003)
 ```
 
 Regras:

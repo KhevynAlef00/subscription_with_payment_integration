@@ -152,10 +152,22 @@ O projeto é considerado bem-sucedido quando um avaliador, ao abrir o repositór
 
 ## 7. Próximo passo
 
-Criar o **RFC** a partir deste PRD para definir o **COMO**: arquitetura, modelagem, estratégia de idempotência e de tratamento de eventos fora de ordem, estratégia de testes, CI, ambiente local, etc. O RFC deve usar a seção 2.3 (problemas reais) e a seção 5 (critérios de sucesso) como requisitos de entrada.
+Criar o **RFC** a partir deste PRD para definir o **COMO**: arquitetura, modelagem, estratégia de idempotência e de tratamento de eventos fora de ordem, estratégia de testes, CI, ambiente local, etc. O RFC deve usar a seção 2.2 (problemas reais) e a seção 5 (critérios de sucesso) como requisitos de entrada.
 
 ---
 
 ## 8. Fonte da referência
 
 Vídeo do YouTube em que o CTO da Losef apresenta os 3 projetos que gostaria de encontrar no GitHub de um desenvolvedor júnior. Este repositório implementa o Projeto 3 (plataforma de assinaturas com integração de pagamentos). Substitua este texto pelo link do vídeo ao adicionar o PRD ao repositório.
+
+---
+
+## 9. Documentos derivados
+
+| Documento | O que decide | Status |
+|---|---|---|
+| [RFC-001](../rfc/RFC-001-stack-e-arquitetura.md) | Stack e arquitetura do backend | COMPLETE |
+| [RFC-002](../rfc/RFC-002-cadastro-autenticacao-autorizacao.md) | Cadastro e login (v1: e-mail e senha simples) | COMPLETE |
+| [RFC-003](../rfc/RFC-003-integracao-pagamentos-stripe.md) | Integração com o Stripe: problemas da seção 2.2 e critérios da seção 5 | COMPLETE |
+| [TDD-002](../tdd/TDD-002-cadastro-login.md) | Implementação do cadastro e login | Revisado |
+| [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) | Implementação de pagamentos, assinaturas e regra de acesso | Revisado |

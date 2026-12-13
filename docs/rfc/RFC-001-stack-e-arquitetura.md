@@ -9,9 +9,11 @@
 | **Contributors** | n/a (projeto individual) |
 | **Informed** | Avaliadores técnicos que lerem o repositório |
 | **Due Date** | 2026-12-08 |
-| **Resources** | Seção "Referências" ao final · RFC de pagamento: [RFC-003](RFC-003-integracao-pagamentos-stripe.md) |
+| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · [TDD-002](../tdd/TDD-002-cadastro-login.md) · [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) · seção "Referências" |
 | **Criado em** | 2026-12-08 |
 | **Última atualização** | 2026-12-13 |
+
+> **Revisão de 2026-12-13 (leia antes):** a stack e a arquitetura continuam valendo. Duas decisões posteriores ajustam detalhes desta RFC: (1) a [RFC-003](RFC-003-integracao-pagamentos-stripe.md), Parte 2, decidiu processar os webhooks **na própria requisição** (W1), e não num worker; a fila BullMQ continua prevista para trabalho pesado de CPU (planilhas); (2) a RFC-003, Parte 6, trocou Vitest por `node --test` + `tsx`. Os trechos afetados estão marcados abaixo.
 
 ---
 
@@ -314,14 +316,14 @@ src/
     errors/  config/  http/
   workers/
     spreadsheet.worker.ts          # Gera/personaliza .xlsx fora da API
-    payment-webhook.worker.ts      # Processa eventos de pagamento (idempotente)
+    payment-webhook.worker.ts      # (substituído: RFC-003 W1 processa webhooks na requisição)
 ```
 
 Regras da arquitetura:
 - **Controller → Service → Repository**, sempre nessa direção. O service depende de uma **interface** de repository (inversão de dependência), o que permite testar com um repository em memória.
 - **Integrações externas** (gateway de pagamento, storage S3/R2, e-mail) ficam atrás de interfaces (`PaymentGateway`, `FileStorage`). Trocar Stripe por Mercado Pago muda um arquivo, não o domínio.
 - **Trabalho pesado vai para a fila**: a API responde rápido e os workers rodam em processos ou containers separados, escalados conforme a demanda. É assim que a stack Node ganha paralelismo real.
-- Webhooks: a API só valida a assinatura, grava o evento e enfileira. O worker processa com **chave de idempotência**.
+- ~~Webhooks: a API só valida a assinatura, grava o evento e enfileira. O worker processa com **chave de idempotência**.~~ **Substituído pela RFC-003 (W1):** a API valida a assinatura, grava o evento e processa na mesma transação; a função de processamento fica isolada para poder ir para um worker no futuro (W2).
 
 - **Prós:** separação clara e testável; um deploy só (simples para time pequeno); cada módulo pode virar um serviço separado no futuro sem reescrever o domínio.
 - **Contras:** exige disciplina para não deixar um módulo acessar o repository do outro; Redis vira uma dependência a mais.
@@ -369,13 +371,13 @@ Serviços separados (auth, catálogo, assinatura, pagamento), cada um com seu ba
 
 | Ação | Owner | Prazo | Status |
 |---|---|---|---|
-| 1. PoC: gerar 1.000 planilhas `.xlsx` personalizadas com `exceljs` em Node com 4 workers BullMQ; medir tempo e CPU | [preencher] | Antes do primeiro worker de planilhas | NOT STARTED |
+| 1. PoC: gerar 1.000 planilhas `.xlsx` personalizadas com `exceljs` em Node com 4 workers BullMQ; medir tempo e CPU | Khevyn Alef | Antes do primeiro worker de planilhas (fora do escopo do PRD-000) | NOT STARTED |
 | 2. ~~Mesmo PoC em Go com `excelize`~~ | n/a | n/a | CANCELADO: Go fora do escopo agora (ver "Resultado") |
-| 3. Teste de carga (k6 ou autocannon) da API de catálogo + checkout com a stack escolhida | [preencher] | Antes do lançamento | NOT STARTED |
-| 4. Reunião de decisão e preenchimento da seção "Resultado" | Driver | 2026-12-08 | COMPLETE |
-| 5. Criar o esqueleto do projeto seguindo a arquitetura A1 (pastas, Prisma, fila, error handler, health check) | Driver | 2026-12-08 | COMPLETE: lint e testes ainda pendentes |
+| 3. Teste de carga (k6 ou autocannon) da API de catálogo + checkout com a stack escolhida | Khevyn Alef | Só se o projeto for para produção | NOT STARTED |
+| 4. Reunião de decisão e preenchimento da seção "Resultado" | Khevyn Alef | 2026-12-08 | COMPLETE |
+| 5. Criar o esqueleto do projeto seguindo a arquitetura A1 (pastas, Prisma, fila, error handler, health check) | Khevyn Alef | 2026-12-08 | COMPLETE: lint e testes ainda pendentes |
 | 6. Abrir a RFC de provedor de pagamento e modelo de assinatura | Khevyn Alef | 2026-12-13 | COMPLETE: virou a [RFC-003](RFC-003-integracao-pagamentos-stripe.md) (Stripe, definido no PRD-000) |
-| 7. Escrever TDD de implementação após a aprovação | Driver | TBD | NOT STARTED |
+| 7. Escrever TDD de implementação após a aprovação | Khevyn Alef | 2026-12-13 | COMPLETE: o esqueleto já foi implementado; os TDDs foram escritos por módulo: [TDD-002](../tdd/TDD-002-cadastro-login.md) e [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) |
 
 ---
 
@@ -405,8 +407,10 @@ A S1 fez 99 pontos, contra 108 de Go e ASP.NET Core. A diferença está dentro d
 **Follow-up:**
 - [x] Criar o esqueleto do projeto (S1 + A1): `src/`, `prisma/`, `docker-compose.yml`, `README.md`
 - [x] Atualizar o README do projeto
-- [ ] Configurar lint (ESLint) e testes (`node --test` + `tsx`; trocado de Vitest na RFC-003, Parte 6)
-- [ ] Criar TDD de implementação do primeiro módulo (users/auth)
+- [ ] Configurar lint (ESLint)
+- [x] Escolher a ferramenta de testes: `node --test` + `tsx` (trocado de Vitest na RFC-003, Parte 6)
+- [ ] Infraestrutura de testes com banco de teste: [TDD-002](../tdd/TDD-002-cadastro-login.md), etapa 1
+- [x] Criar os TDDs de implementação: [TDD-002](../tdd/TDD-002-cadastro-login.md) (cadastro e login) e [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) (pagamentos e assinaturas)
 - [x] Abrir a RFC de provedor de pagamento e modelo de assinatura (RFC-003)
 - [ ] Revisar a decisão em 6 meses (2027-06) ou quando alguma premissa for invalidada
 
