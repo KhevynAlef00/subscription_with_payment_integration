@@ -1,11 +1,11 @@
 {
   "feature": "cadastro-login",
-  "timestamp": "2026-12-13T21:23:51.816Z",
-  "gitRev": "34628ec",
+  "timestamp": "2026-12-13T21:24:30.469Z",
+  "gitRev": "684834b",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 42,
+  "testsParsed": 45,
   "results": {
     "AC-001": {
       "status": "pass",
@@ -50,6 +50,11 @@
     "AC-008": {
       "status": "pass",
       "testName": "@spec:AC-008 senha errada e e-mail inexistente recebem a mesma resposta 401",
+      "method": "tap"
+    },
+    "AC-011": {
+      "status": "pass",
+      "testName": "@spec:AC-011 a 11ª tentativa de login do mesmo IP em 15 minutos é bloqueada com 429",
       "method": "tap"
     },
     "AC-009": {

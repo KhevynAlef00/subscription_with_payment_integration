@@ -60,10 +60,10 @@
 - Arquivos: src/shared/auth/require-auth.ts, src/modules/users/users.service.ts, src/modules/users/users.controller.ts, src/modules/users/users.routes.ts, src/modules/users/users.routes.test.ts, test/helpers/auth.ts
 - Notas: TDD-002 §5.4, §5.6 e etapa 6. `requireAuth` é aplicado no router inteiro de `/users`, para que uma rota nova já nasça protegida. `createUserAndLogin()` fica pronto para o módulo de pagamentos (TDD-003). Commit: `feat(auth): rotas protegidas e logout`.
 
-## T-007 — Limite de tentativas por IP [pendente]
+## T-007 — Limite de tentativas por IP [concluida]
 
 - Refs: AC-011
-- Arquivos: src/shared/auth/rate-limit.ts, src/shared/auth/rate-limit.test.ts, src/app.ts
+- Arquivos: src/shared/auth/rate-limit.ts, src/shared/auth/rate-limit.test.ts, src/modules/users/users.routes.ts, src/app.ts
 - Notas: TDD-002 §8 e etapa 7. Nova dependência: `express-rate-limit`. Os limites ficam desligados em `NODE_ENV=test`, exceto no teste do AC-011, que liga o limite pelo `createApp(deps)`. Pode andar junto com a T-006: os únicos arquivos em comum são as ligações em `app.ts`. Commit: `feat(auth): limite de tentativas de login e cadastro`.
 
 ## T-008 — README: rotas, testes e limitações [pendente]
