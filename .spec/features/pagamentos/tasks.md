@@ -43,7 +43,7 @@
 - Arquivos: prisma/schema.prisma, prisma/migrations/, src/shared/config/env.ts, src/shared/config/env.test.ts, .env.example, .env.test
 - Notas: TDD-003 etapa 1, §5.3 e §5.10. Models `Plan`, `Subscription`, `StripeEvent` e `Spreadsheet`, enums `SubscriptionStatus` e `StripeEventStatus`, e o campo `stripeCustomerId` no `User`. O `env.ts` ganha `STRIPE_SECRET_KEY` (precisa começar com `sk_test_`), `STRIPE_WEBHOOK_SECRET` (`whsec_`) e `APP_URL`. Para testar sem mexer no `process.env`, o `env.ts` passa a exportar `parseEnv(values)`, e o `env` continua sendo `parseEnv(process.env)`. Commit: `feat(payments): modelo de dados de planos, assinaturas e eventos`.
 
-## T-012 — Gateway do Stripe atrás de uma interface, Stripe falso e mapeadores [pendente]
+## T-012 — Gateway do Stripe atrás de uma interface, Stripe falso e mapeadores [concluida]
 
 - Refs: US-007
 - Arquivos: package.json, package-lock.json, src/shared/payments/payment-gateway.ts, src/shared/payments/stripe-gateway.ts, src/shared/payments/stripe-webhook-verifier.ts, src/shared/payments/stripe-mappers.ts, src/shared/payments/stripe-mappers.test.ts, test/fakes/fake-payment-gateway.ts, test/helpers/stripe-webhook.ts
