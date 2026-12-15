@@ -148,6 +148,19 @@ describe("POST /auth/login", () => {
 
     assert.equal(response.status, 200);
   });
+
+  test("JSON malformado responde 400 e não imprime o corpo (com a senha) no terminal", async (t) => {
+    const consoleError = t.mock.method(console, "error", () => {});
+
+    const response = await request(app)
+      .post("/auth/login")
+      .set("Content-Type", "application/json")
+      .send(`{"email":"ana@exemplo.com","password":"${validPassword}",`); // vírgula sobrando
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(response.body, { message: "JSON inválido" });
+    assert.equal(consoleError.mock.callCount(), 0);
+  });
 });
 
 describe("GET /users/me", () => {

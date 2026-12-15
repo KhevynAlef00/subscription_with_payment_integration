@@ -4,14 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm run db:up && prisma generate",
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
+    "db:up": "docker compose up -d --wait",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate": "npm run db:up && prisma migrate dev && prisma generate",
+    "stripe:seed": "tsx scripts/stripe-seed.ts",
     "postinstall": "prisma generate",
-    "pretest": "NODE_ENV=test prisma migrate deploy",
+    "pretest": "npm run db:up && prisma generate && NODE_ENV=test prisma migrate deploy",
     "test": "node --env-file=.env.test --import tsx --test --test-concurrency=1 --test-reporter=tap \"src/**/*.test.ts\" \"test/**/*.test.ts\""
   },
   "dependencies": {
@@ -25,6 +28,7 @@
     "express-rate-limit": "^8.7.6",
     "ioredis": "^6.1.1",
     "pg": "^8.23.1",
+    "stripe": "^23.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

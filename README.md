@@ -25,19 +25,21 @@ Autor: Khevyn Alef
 
 ```bash
 npm install                 # também gera o Prisma Client
-docker compose up -d        # sobe PostgreSQL e Redis
 cp .env.example .env        # se ainda não existir
 npm run prisma:migrate      # cria as tabelas no banco de desenvolvimento
 npm run dev                 # http://localhost:3333/health
 ```
 
+Só é preciso deixar o **Docker aberto**. `npm run dev`, `npm test` e `npm run prisma:migrate` sobem o PostgreSQL e o Redis sozinhos (`npm run db:up`), esperam os dois ficarem prontos e geram o Prisma Client de novo. Se o Docker estiver fechado, o erro é `Cannot connect to the Docker daemon`: abra o Docker e rode o comando de novo.
+
 | Script | O que faz |
 |---|---|
-| `npm run dev` | Sobe a API com reload automático |
+| `npm run dev` | Sobe o banco, gera o Prisma Client e sobe a API com reload automático |
+| `npm run db:up` | Sobe PostgreSQL e Redis e espera os dois ficarem prontos |
 | `npm run build` / `npm start` | Compila para `dist/` e roda a versão compilada |
 | `npm run typecheck` | Checa os tipos sem gerar arquivos |
-| `npm run prisma:migrate` | Cria e aplica migrations a partir de `prisma/schema.prisma` |
-| `npm run prisma:generate` | Gera o Prisma Client de novo (rode depois de mudar o `schema.prisma`) |
+| `npm run prisma:migrate` | Cria e aplica migrations a partir de `prisma/schema.prisma` e gera o Prisma Client |
+| `npm run prisma:generate` | Gera o Prisma Client de novo (os scripts acima já fazem isso) |
 | `npm test` | Roda todos os testes contra o banco de teste (ver [Testes](#testes)) |
 
 ## Arquitetura: CMSR (monólito modular em camadas)
@@ -108,8 +110,7 @@ Segurança, em resumo: a senha é guardada como hash Argon2id; o banco guarda s�
 ## Testes
 
 ```bash
-docker compose up -d   # o Postgres precisa estar rodando
-npm test
+npm test   # com o Docker aberto; o banco sobe sozinho
 ```
 
 - Os testes usam um banco separado, o `assinatura_planilhas_test`, configurado no `.env.test`. O `npm test` cria esse banco na primeira vez e aplica as migrations antes de rodar (script `pretest`). O banco de desenvolvimento nunca é tocado.
