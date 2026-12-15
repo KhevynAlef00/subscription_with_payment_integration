@@ -374,10 +374,10 @@
       "codigo": "VERIFY_OBSOLETO",
       "feature": "cadastro-login",
       "ref": "—",
-      "ocorrencias": 2,
+      "ocorrencias": 3,
       "primeiraVez": "2026-12-15T19:17:54.006Z",
-      "ultimaVez": "2026-12-15T19:17:58.448Z",
-      "gitRev": "659ecf4"
+      "ultimaVez": "2026-12-15T22:39:51.172Z",
+      "gitRev": "6e930b9"
     },
     "Q_ABERTA::pagamentos::Q-001": {
       "codigo": "Q_ABERTA",
@@ -428,64 +428,64 @@
       "codigo": "ARQUIVO_INEXISTENTE",
       "feature": "pagamentos",
       "ref": "T-014",
-      "ocorrencias": 27,
+      "ocorrencias": 36,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "ARQUIVO_INEXISTENTE::pagamentos::T-015": {
       "codigo": "ARQUIVO_INEXISTENTE",
       "feature": "pagamentos",
       "ref": "T-015",
-      "ocorrencias": 15,
+      "ocorrencias": 20,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "ARQUIVO_INEXISTENTE::pagamentos::T-016": {
       "codigo": "ARQUIVO_INEXISTENTE",
       "feature": "pagamentos",
       "ref": "T-016",
-      "ocorrencias": 18,
+      "ocorrencias": 23,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "ARQUIVO_INEXISTENTE::pagamentos::T-017": {
       "codigo": "ARQUIVO_INEXISTENTE",
       "feature": "pagamentos",
       "ref": "T-017",
-      "ocorrencias": 9,
+      "ocorrencias": 12,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "ARQUIVO_INEXISTENTE::pagamentos::T-018": {
       "codigo": "ARQUIVO_INEXISTENTE",
       "feature": "pagamentos",
       "ref": "T-018",
-      "ocorrencias": 36,
+      "ocorrencias": 48,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "ARQUIVO_INEXISTENTE::pagamentos::T-019": {
       "codigo": "ARQUIVO_INEXISTENTE",
       "feature": "pagamentos",
       "ref": "T-019",
-      "ocorrencias": 15,
+      "ocorrencias": 20,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "ARQUIVO_INEXISTENTE::pagamentos::T-020": {
       "codigo": "ARQUIVO_INEXISTENTE",
       "feature": "pagamentos",
       "ref": "T-020",
-      "ocorrencias": 12,
+      "ocorrencias": 16,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-013": {
       "codigo": "AC_SEM_TESTE",
@@ -509,172 +509,172 @@
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-015",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-016": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-016",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-017": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-017",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-018": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-018",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-019": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-019",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-020": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-020",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-021": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-021",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-022": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-022",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-023": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-023",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-024": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-024",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-025": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-025",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-026": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-026",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-027": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-027",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-028": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-028",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-033": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-033",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-029": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-029",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-031": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-031",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-032": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-032",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     },
     "AC_SEM_TESTE::pagamentos::AC-030": {
       "codigo": "AC_SEM_TESTE",
       "feature": "pagamentos",
       "ref": "AC-030",
-      "ocorrencias": 3,
+      "ocorrencias": 4,
       "primeiraVez": "2026-12-15T19:17:54.010Z",
-      "ultimaVez": "2026-12-15T22:18:27.923Z",
-      "gitRev": "adc937f"
+      "ultimaVez": "2026-12-15T22:39:51.173Z",
+      "gitRev": "6e930b9"
     }
   }
 }
