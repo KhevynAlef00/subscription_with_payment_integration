@@ -1,6 +1,7 @@
 # Nome fixo do projeto no Docker. Sem ele, o nome vem da pasta, e o "ç" e o "ã"
 # de "integração" podem virar nomes diferentes, criando um segundo banco vazio.
-name: assinatura_com_integrao_pagamento
+# Por isso o nome usa só letras sem acento: "integracao".
+name: assinatura_com_integracao_pagamento
 
 services:
   postgres:
