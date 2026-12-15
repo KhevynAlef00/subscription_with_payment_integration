@@ -31,11 +31,11 @@
 
 <!-- ===================== ETAPA 1 — Base ===================== -->
 
-## T-010 — Eventos reais do Stripe salvos como fixtures [pendente]
+## T-010 — Eventos reais do Stripe salvos como fixtures [concluida]
 
 - Refs: US-007
 - Arquivos: test/fixtures/stripe/
-- Notas: TDD-003 etapa 0 e §15. **Feita em dupla:** Khevyn cria a conta de teste no Stripe, instala a Stripe CLI e roda `stripe listen --print-json` junto com `stripe trigger <tipo>` para os 6 tipos tratados (`checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`). Claude limpa os dados pessoais (e-mail, nome, endereço) e salva um JSON por tipo. Responde a Q-001: em que campo ficam o fim do período e o vínculo da fatura com a assinatura. Commit: `test: fixtures de eventos reais do Stripe`.
+- Notas: TDD-003 etapa 0 e §15. **Feita em dupla:** Khevyn cria a conta de teste no Stripe, instala a Stripe CLI e roda `stripe listen --print-json` junto com `stripe trigger <tipo>` para os 6 tipos tratados (`checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`). Claude limpa os dados pessoais (e-mail, nome, endereço) e salva um JSON por tipo. Responde a Q-001: em que campo ficam o fim do período e o vínculo da fatura com a assinatura. **Resultado (2026-12-15):** API `2026-11-18.endive`; respostas da Q-001 registradas na spec. Os eventos foram gerados com `stripe trigger` e lidos com `stripe events list` (sem precisar do `stripe listen`). Dois deles não são de assinatura: o `checkout.session.completed` é de pagamento avulso (`mode: payment`) e o `invoice.payment_failed` é de fatura avulsa (`parent: null`). Eles servem para testar o caminho "ignorar". Um checkout de assinatura de verdade será capturado na etapa 2, com o nosso próprio checkout. Commit: `test: fixtures de eventos reais do Stripe`.
 
 ## T-011 — Tabelas de planos, assinaturas, eventos e planilhas, mais as variáveis do Stripe [concluida]
 

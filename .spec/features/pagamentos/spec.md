@@ -254,4 +254,4 @@ TDD-003 §4, "Não objetivos":
 
 | ID | Pergunta | Status | Resposta |
 |---|---|---|---|
-| Q-001 | Na versão da API do Stripe que vamos fixar, onde ficam o fim do período (na assinatura ou nos itens) e o vínculo da fatura com a assinatura (`invoice.subscription` ou `invoice.parent.subscription_details.subscription`)? | aberta | Resolvida na T-010, com os eventos reais capturados (TDD-003 §15 e §18 nº 5) |
+| Q-001 | Na versão da API do Stripe que vamos fixar, onde ficam o fim do período (na assinatura ou nos itens) e o vínculo da fatura com a assinatura (`invoice.subscription` ou `invoice.parent.subscription_details.subscription`)? | respondida | T-010, 2026-12-15, eventos reais da API `2026-11-18.endive`: o fim do período fica nos itens (`items.data[0].current_period_end`), e o vínculo da fatura fica em `invoice.parent.subscription_details.subscription` (`invoice.subscription` não existe mais) |
