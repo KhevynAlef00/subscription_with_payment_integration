@@ -1,5 +1,5 @@
 {
-  // Configuração usada pelo editor e pelo "npm run typecheck": confere src/ e test/.
+  // Configuração usada pelo editor e pelo "npm run typecheck": confere src/, test/ e scripts/.
   // O build (dist/) usa o tsconfig.build.json, que deixa os testes de fora.
   "compilerOptions": {
     "target": "es2023",
@@ -12,5 +12,5 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "scripts"]
 }

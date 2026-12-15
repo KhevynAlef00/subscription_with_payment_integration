@@ -50,7 +50,7 @@
 - Notas: TDD-003 etapa 2, §5.1 e §9.1. Nova dependência: `stripe`, com `apiVersion` fixada numa constante em `stripe-gateway.ts`. Depende da T-010: os testes dos mapeadores (`toSubscriptionSnapshot`, `extractSubscriptionId`) usam as fixtures reais. O Stripe falso guarda as assinaturas num `Map`, registra as chamadas e tem `failNextRetrieve()`. O `stripe-webhook.ts` assina eventos de teste com `generateTestHeaderString`. Commit: `feat(payments): gateway do Stripe atrás de interface`.
 - Esforço: alto
 
-## T-013 — Planos criados no Stripe pelo seed e listados em GET /plans [pendente]
+## T-013 — Planos criados no Stripe pelo seed e listados em GET /plans [em-andamento]
 
 - Refs: AC-014, US-005
 - Arquivos: scripts/stripe-seed.ts, src/modules/catalog/catalog.routes.ts, src/modules/catalog/catalog.controller.ts, src/modules/catalog/catalog.service.ts, src/modules/catalog/catalog.repository.ts, src/modules/catalog/catalog.routes.test.ts, src/app.ts, package.json

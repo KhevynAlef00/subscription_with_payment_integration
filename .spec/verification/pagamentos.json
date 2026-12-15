@@ -1,15 +1,20 @@
 {
   "feature": "pagamentos",
-  "timestamp": "2026-12-15T22:18:27.750Z",
-  "gitRev": "adc937f",
+  "timestamp": "2026-12-15T22:35:59.137Z",
+  "gitRev": "c25f273",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 50,
+  "testsParsed": 65,
   "results": {
     "AC-013": {
       "status": "pass",
       "testName": "@spec:AC-013 a aplicação não inicia com uma chave do Stripe que não seja de teste",
+      "method": "tap"
+    },
+    "AC-014": {
+      "status": "pass",
+      "testName": "@spec:AC-014 a lista de planos mostra só os ativos, sem precisar de login",
       "method": "tap"
     }
   },

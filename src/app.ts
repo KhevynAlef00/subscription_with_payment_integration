@@ -1,5 +1,9 @@
 import cookieParser from "cookie-parser";
 import express from "express";
+import { CatalogController } from "./modules/catalog/catalog.controller.js";
+import { PrismaPlansRepository } from "./modules/catalog/catalog.repository.js";
+import { createCatalogRoutes } from "./modules/catalog/catalog.routes.js";
+import { CatalogService } from "./modules/catalog/catalog.service.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { UsersController } from "./modules/users/users.controller.js";
 import { PrismaUsersRepository } from "./modules/users/users.repository.js";
@@ -39,9 +43,13 @@ export function createApp(options: CreateAppOptions = {}) {
   const usersService = new UsersService(usersRepository, passwordHasher, sessionService);
   const usersController = new UsersController(usersService);
 
+  // Montagem do módulo de catálogo (planos).
+  const catalogController = new CatalogController(new CatalogService(new PrismaPlansRepository(prisma)));
+
   // Rotas públicas.
   app.use("/health", healthRoutes);
   app.use("/auth", createAuthRoutes(usersController, rateLimits));
+  app.use("/plans", createCatalogRoutes(catalogController));
 
   // Rotas protegidas: cada router aplica o requireAuth em todas as suas rotas.
   app.use("/users", createUsersRoutes(usersController, requireAuth));
