@@ -1,0 +1,17 @@
+{
+  "feature": "pagamentos",
+  "timestamp": "2026-12-15T22:18:27.750Z",
+  "gitRev": "adc937f",
+  "command": "npm test --silent",
+  "reporter": "tap",
+  "exitCode": 0,
+  "testsParsed": 50,
+  "results": {
+    "AC-013": {
+      "status": "pass",
+      "testName": "@spec:AC-013 a aplicação não inicia com uma chave do Stripe que não seja de teste",
+      "method": "tap"
+    }
+  },
+  "principles": {}
+}

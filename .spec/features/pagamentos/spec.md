@@ -244,11 +244,11 @@ TDD-003 §4, "Não objetivos":
 
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
-| ASM-005 | Dois planos em BRL com valores fictícios: mensal de R$ 29,90 e anual de R$ 299,00, criados pelo `stripe:seed` | aberta | TDD-003 §18 nº 3 sugere 1 mensal e 1 anual; valores a confirmar com Khevyn Alef |
+| ASM-005 | Dois planos em BRL com valores fictícios: mensal de R$ 29,90 e anual de R$ 299,00, criados pelo `stripe:seed` | confirmada | Khevyn Alef, 2026-12-15, nesta conversa: "R$ 29,90/mês e R$ 299,00/ano" |
 | ASM-006 | As planilhas de exemplo são 1 ou 2 arquivos `.xlsx` simples, feitos só para a demonstração | aberta | TDD-003 §18 nº 4 |
 | ASM-007 | `past_due` (pagamento atrasado) não dá acesso, sem período de graça | confirmada | Khevyn Alef, 2026-12-13 (RFC-003; TDD-003 §18 nº 1) |
 | ASM-008 | O webhook é processado na própria requisição, sem fila | confirmada | Khevyn Alef, 2026-12-13 (RFC-003, W1; TDD-003 §18 nº 2) |
-| ASM-009 | `GET /plans` é público e mostra só os planos com `active = true` | aberta | TDD-003 §5.2 diz "pública"; filtrar os desativados é suposição desta spec |
+| ASM-009 | `GET /plans` é público e mostra só os planos com `active = true` | confirmada | Khevyn Alef, 2026-12-15, nesta conversa: "Sim, público e só os ativos" |
 
 ## Perguntas em aberto
 

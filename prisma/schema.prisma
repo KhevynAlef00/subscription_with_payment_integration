@@ -1,4 +1,4 @@
-// Models do banco (o "M" do CMSR). Desenho no TDD-002 §5.5.
+// Models do banco (o "M" do CMSR). Desenho no TDD-002 §5.5 e no TDD-003 §5.3.
 // Documentação do Prisma: https://pris.ly/d/prisma-schema
 
 generator client {
@@ -24,7 +24,11 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   sessions     Session[]
-  // stripeCustomerId e subscriptions são adicionados pelo TDD-003
+
+  // Pagamentos (TDD-003). O ID do cliente no Stripe (cus_...) é criado no
+  // primeiro checkout e reaproveitado nos seguintes.
+  stripeCustomerId String?        @unique
+  subscriptions    Subscription[]
 
   @@map("users")
 }
@@ -41,4 +45,87 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+// ─── Pagamentos (TDD-003 §5.3) ───────────────────────────────────────────
+
+// Os mesmos status que o Stripe usa para uma assinatura, sem tradução.
+// Só active e trialing dão acesso (TDD-003 §5.7).
+enum SubscriptionStatus {
+  incomplete
+  incomplete_expired
+  trialing
+  active
+  past_due
+  canceled
+  unpaid
+  paused
+}
+
+// Situação de um webhook recebido na nossa "caixa de entrada" (stripe_events).
+enum StripeEventStatus {
+  RECEIVED // gravado, mas ainda não processado com sucesso
+  PROCESSED // efeito aplicado; se o mesmo evento chegar de novo, é ignorado
+  FAILED // o processamento deu erro; o reprocessamento tenta de novo
+  IGNORED // tipo de evento que o sistema não trata
+}
+
+// Um plano à venda. Cada plano corresponde a um preço (price_...) no Stripe,
+// criado pelo `npm run stripe:seed`.
+model Plan {
+  id            String         @id @default(uuid())
+  name          String
+  stripePriceId String         @unique
+  interval      String // "month" ou "year"
+  amount        Int // em centavos: 2990 = R$ 29,90
+  currency      String // "brl"
+  active        Boolean        @default(true)
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+// O "retrato" da assinatura copiado do Stripe. Nunca é calculado aqui:
+// cada webhook busca o estado atual no Stripe e grava por cima (TDD-003 §5.6).
+model Subscription {
+  id                   String             @id @default(uuid())
+  stripeSubscriptionId String             @unique
+  userId               String
+  user                 User               @relation(fields: [userId], references: [id])
+  planId               String
+  plan                 Plan               @relation(fields: [planId], references: [id])
+  status               SubscriptionStatus
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean
+  lastSyncedAt         DateTime // quando o retrato foi buscado no Stripe pela última vez
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+// Caixa de entrada dos webhooks. O id é o próprio ID do evento no Stripe
+// (evt_...), e é isso que impede processar o mesmo evento duas vezes.
+model StripeEvent {
+  id          String            @id // evt_...
+  type        String
+  status      StripeEventStatus
+  attempts    Int               @default(0)
+  lastError   String?
+  payload     Json
+  receivedAt  DateTime          @default(now())
+  processedAt DateTime?
+
+  @@index([status])
+  @@map("stripe_events")
+}
+
+// Uma planilha que o assinante pode baixar.
+model Spreadsheet {
+  id       String @id @default(uuid())
+  name     String
+  filePath String // relativo à pasta assets/spreadsheets
+
+  @@map("spreadsheets")
 }
