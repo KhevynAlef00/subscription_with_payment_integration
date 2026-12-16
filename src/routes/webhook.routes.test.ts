@@ -38,7 +38,7 @@ async function createCustomerAndPlan() {
 }
 
 function userHasAccess(userId: string) {
-  return new SubscriptionsService(new PrismaSubscriptionsRepository(prisma)).userHasAccess(userId);
+  return new SubscriptionsService(new PrismaSubscriptionsRepository(prisma), paymentGateway).userHasAccess(userId);
 }
 
 // Os objetos que vêm dentro dos eventos, só com os campos que o sistema lê.
@@ -241,4 +241,91 @@ test("sem userId nos metadados, o usuário é encontrado pelo cliente do Stripe"
   assert.equal(response.status, 200);
   const subscription = await prisma.subscription.findUniqueOrThrow({ where: { stripeSubscriptionId: "sub_test_1" } });
   assert.equal(subscription.userId, user.id);
+});
+
+test("@spec:AC-028 pagamento recusado tira o acesso, e o pagamento em dia devolve", async () => {
+  const { user } = await createCustomerAndPlan();
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "active" }));
+  await sendStripeEvent(checkoutSessionCompleted("sub_test_1"));
+  assert.equal(await userHasAccess(user.id), true);
+
+  // A renovação falhou: no Stripe, a assinatura fica past_due (pagamento atrasado).
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "past_due" }));
+  const paymentFailed = await sendStripeEvent(invoiceEvent("invoice.payment_failed", "sub_test_1"));
+
+  assert.equal(paymentFailed.status, 200);
+  assert.equal(await userHasAccess(user.id), false); // sem período de graça (ASM-007)
+
+  // O cliente trocou o cartão e o Stripe cobrou de novo: a assinatura volta a active.
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "active" }));
+  const invoicePaid = await sendStripeEvent(invoiceEvent("invoice.paid", "sub_test_1"));
+
+  assert.equal(invoicePaid.status, 200);
+  assert.equal(await userHasAccess(user.id), true);
+});
+
+test("@spec:AC-032 o acesso vale até o fim do período e acaba quando a assinatura termina", async () => {
+  const { user } = await createCustomerAndPlan();
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "active" }));
+  await sendStripeEvent(checkoutSessionCompleted("sub_test_1"));
+
+  // O cliente pediu o cancelamento: no Stripe, continua active, com o cancelamento marcado.
+  await paymentGateway.cancelAtPeriodEnd("sub_test_1");
+  const updated = await sendStripeEvent(
+    subscriptionEvent("customer.subscription.updated", "sub_test_1", { cancel_at_period_end: true }),
+  );
+
+  assert.equal(updated.status, 200);
+  const marked = await prisma.subscription.findUniqueOrThrow({ where: { stripeSubscriptionId: "sub_test_1" } });
+  assert.equal(marked.cancelAtPeriodEnd, true);
+  assert.equal(await userHasAccess(user.id), true); // ainda dentro do período que já foi pago
+
+  // Chegou o fim do período: o Stripe encerra a assinatura.
+  paymentGateway.setSubscription(
+    buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "canceled", cancelAtPeriodEnd: true }),
+  );
+  const deleted = await sendStripeEvent(subscriptionEvent("customer.subscription.deleted", "sub_test_1"));
+
+  assert.equal(deleted.status, 200);
+  assert.equal(await userHasAccess(user.id), false);
+});
+
+test("@spec:AC-033 Stripe fora do ar: resposta 500, evento FAILED e nenhuma assinatura gravada", async () => {
+  const { user } = await createCustomerAndPlan();
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id }));
+  paymentGateway.failNextRetrieve();
+  const event = checkoutSessionCompleted("sub_test_1");
+
+  const response = await sendStripeEvent(event);
+
+  assert.equal(response.status, 500); // o Stripe entende que precisa reenviar
+  const savedEvent = await prisma.stripeEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.equal(savedEvent.status, "FAILED");
+  assert.equal(savedEvent.attempts, 1);
+  assert.match(savedEvent.lastError ?? "", /Stripe fora do ar/);
+  assert.equal(await prisma.subscription.count(), 0); // nada pela metade
+
+  // O Stripe reenvia o mesmo aviso, agora com o Stripe de volta.
+  const retry = await sendStripeEvent(event);
+
+  assert.equal(retry.status, 200);
+  assert.equal(await prisma.subscription.count(), 1);
+  const retriedEvent = await prisma.stripeEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.equal(retriedEvent.status, "PROCESSED");
+  assert.equal(retriedEvent.attempts, 2);
+});
+
+test("erro dentro da transação desfaz tudo: o evento não fica PROCESSED sem a assinatura", async () => {
+  await createCustomerAndPlan();
+  // Assinatura sem userId e com um cliente do Stripe que nenhum usuário tem.
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: null, customerId: "cus_ninguem" }));
+  const event = subscriptionEvent("customer.subscription.created", "sub_test_1");
+
+  const response = await sendStripeEvent(event);
+
+  assert.equal(response.status, 500);
+  const savedEvent = await prisma.stripeEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.equal(savedEvent.status, "FAILED");
+  assert.match(savedEvent.lastError ?? "", /não tem usuário/);
+  assert.equal(await prisma.subscription.count(), 0);
 });

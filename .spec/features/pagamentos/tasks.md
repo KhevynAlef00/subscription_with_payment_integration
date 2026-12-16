@@ -85,27 +85,27 @@
 
 <!-- ====== ETAPA 3 — Acesso, cancelamento e falhas ====== -->
 
-## T-018 — Minha assinatura, downloads e pagamento atrasado [pendente]
+## T-018 — Minha assinatura, downloads e pagamento atrasado [concluida]
 
 - Refs: AC-028, AC-029, AC-030
-- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/downloads.routes.ts, src/controllers/downloads.controller.ts, src/services/downloads.service.ts, src/repositories/downloads.repository.ts, src/routes/downloads.routes.test.ts, src/routes/webhook.routes.test.ts, assets/spreadsheets/, prisma/seed.ts, package.json, src/app.ts
-- Notas: TDD-003 etapa 8, §5.2 e §5.7. `GET /subscriptions/me`, `GET /spreadsheets` e `GET /spreadsheets/:id/download`. `npm run db:seed` cadastra as planilhas de exemplo (ASM-006). Commit: `feat(subscriptions): regra de acesso e download`.
+- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/routes/subscriptions.routes.test.ts, src/routes/downloads.routes.ts, src/controllers/downloads.controller.ts, src/services/downloads.service.ts, src/repositories/downloads.repository.ts, src/routes/downloads.routes.test.ts, src/routes/webhook.routes.test.ts, assets/spreadsheets/, prisma/seed.ts, package.json, src/app.ts
+- Notas: TDD-003 etapa 8, §5.2 e §5.7. `GET /subscriptions/me`, `GET /spreadsheets` e `GET /spreadsheets/:id/download`. `npm run db:seed` cadastra as planilhas de exemplo (ASM-006). **Resultado (2026-12-16):** a assinatura "atual" é a mais recente que dá acesso, ou a mais recente (TDD-003 §5.3); o `userHasAccess` usa a mesma escolha. Duas planilhas de exemplo (`planilha-alimentacao.xlsx`, `planilha-treinos.xlsx`), geradas sem dependência nova. O download usa `path.basename` e `res.download` com `root`, para nunca sair de `assets/spreadsheets`. Commit: `feat(subscriptions): regra de acesso e download`.
 
-## T-019 — Cancelamento ao fim do período [pendente]
+## T-019 — Cancelamento ao fim do período [concluida]
 
 - Refs: AC-031, AC-032
-- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/webhook.routes.test.ts
-- Notas: TDD-003 etapa 9 e §5.8. O pedido só avisa o Stripe (`cancelAtPeriodEnd`). O banco muda depois, pelo webhook, como no P1. Commit: `feat(subscriptions): cancelamento ao fim do período`.
+- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/webhook.routes.test.ts, src/routes/checkout.routes.test.ts, src/app.ts
+- Notas: TDD-003 etapa 9 e §5.8. O pedido só avisa o Stripe (`cancelAtPeriodEnd`). O banco muda depois, pelo webhook, como no P1. **Resultado (2026-12-16):** o `SubscriptionsService` passa a receber o `paymentGateway`. Resposta `202 { message, accessUntil }`, com a data no fuso de São Paulo (`15/01/2027`). Sem assinatura ativa → `404`; falha do Stripe → `502`. Commit: `feat(subscriptions): cancelamento ao fim do período`.
 
-## T-020 — Falhas e reprocessamento de eventos [pendente]
+## T-020 — Falhas e reprocessamento de eventos [concluida]
 
 - Refs: AC-033
-- Arquivos: src/services/webhook.service.ts, src/routes/webhook.routes.test.ts, scripts/reprocess-events.ts, test/reprocess-events.test.ts, package.json
-- Notas: TDD-003 etapa 10 e §5.9. Erro → transação desfeita, evento `FAILED` com `lastError`, resposta `500`. `npm run events:reprocess` reprocessa os `FAILED` e os `RECEIVED` com mais de 5 minutos. O teste fica em `test/`, não em `scripts/` como no TDD §9.2, porque o `npm test` só procura testes em `src/` e `test/`. Commit: `feat(payments): falhas e reprocessamento de eventos`.
+- Arquivos: src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/app.ts, src/routes/webhook.routes.test.ts, scripts/reprocess-events.ts, test/reprocess-events.test.ts, package.json
+- Notas: TDD-003 etapa 10 e §5.9. Erro → transação desfeita, evento `FAILED` com `lastError`, resposta `500`. `npm run events:reprocess` reprocessa os `FAILED` e os `RECEIVED` com mais de 5 minutos. O teste fica em `test/`, não em `scripts/` como no TDD §9.2, porque o `npm test` só procura testes em `src/` e `test/`. **Resultado (2026-12-16):** o `markFailed` também é condicional (não desfaz um `PROCESSED` de outro processo), e o `lastError` é cortado em 500 caracteres. O `createWebhookService` saiu do `createApp` para o app e o comando montarem o MESMO service. Um evento que falha no reprocessamento não impede os outros; o comando sai com código 1 se algum falhar. Commit: `feat(payments): falhas e reprocessamento de eventos`.
 - Esforço: alto
 
-## T-021 — README com a demonstração do pagamento [pendente]
+## T-021 — README com a demonstração do pagamento [concluida]
 
 - Refs: US-006, US-007, US-008, US-009
 - Arquivos: README.md
-- Notas: TDD-003 etapa 11 e §9.4. Passo a passo com a Stripe CLI, cartões de teste (`4242…`, `4000 0000 0000 0002`, `4000 0000 0000 0341`) e limitações conhecidas (corrida entre eventos diferentes, O3 não adotada; payload com dados pessoais guardado). Pronto quando o roteiro funciona do zero numa pasta limpa. Commit: `docs: demonstração do fluxo de pagamento`.
+- Notas: TDD-003 etapa 11 e §9.4. Passo a passo com a Stripe CLI, cartões de teste (`4242…`, `4000 0000 0000 0002`, `4000 0000 0000 0341`) e limitações conhecidas (corrida entre eventos diferentes, O3 não adotada; payload com dados pessoais guardado). Pronto quando o roteiro funciona do zero numa pasta limpa. **Situação (2026-12-16):** README escrito e comandos da Stripe CLI conferidos com `--help` (v1.56.4); `db:seed` e `events:reprocess` executados no banco local. Fechada por decisão de Khevyn Alef em 2026-12-16 ("pode fechar a t021 e juntar a main"). **Pendente:** o roteiro manual de ponta a ponta com a conta de teste, a ser feito depois, passo a passo, em dupla com o Claude. Commit: `docs: demonstração do fluxo de pagamento`.

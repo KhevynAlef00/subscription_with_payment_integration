@@ -1,6 +1,12 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import { CatalogController } from "./controllers/catalog.controller.js";
+import { DownloadsController } from "./controllers/downloads.controller.js";
+import { SubscriptionsController } from "./controllers/subscriptions.controller.js";
+import { PrismaSpreadsheetsRepository } from "./repositories/downloads.repository.js";
+import { createDownloadsRoutes } from "./routes/downloads.routes.js";
+import { createSubscriptionsRoutes } from "./routes/subscriptions.routes.js";
+import { DownloadsService } from "./services/downloads.service.js";
 import { PaymentsController } from "./controllers/payments.controller.js";
 import { WebhookController } from "./controllers/webhook.controller.js";
 import { PrismaStripeEventsRepository } from "./repositories/stripe-events.repository.js";
@@ -30,6 +36,20 @@ import { errorHandler } from "./shared/http/error-handler.js";
 import type { PaymentGateway } from "./shared/payments/payment-gateway.js";
 import { StripePaymentGateway } from "./shared/payments/stripe-gateway.js";
 import { createStripeWebhookVerifier } from "./shared/payments/stripe-webhook-verifier.js";
+
+// Monta o service dos webhooks. Fica separado porque o comando de
+// reprocessamento (scripts/reprocess-events.ts) usa exatamente o mesmo
+// service, sem precisar do Express.
+export function createWebhookService(paymentGateway: PaymentGateway) {
+  return new WebhookService({
+    verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
+    stripeEventsRepository: new PrismaStripeEventsRepository(prisma),
+    plansRepository: new PrismaPlansRepository(prisma),
+    usersRepository: new PrismaUsersRepository(prisma),
+    paymentGateway,
+    runInTransaction: createRunInTransaction(prisma),
+  });
+}
 
 // Opções para os testes ligarem ou desligarem peças da aplicação.
 export type CreateAppOptions = {
@@ -62,21 +82,18 @@ export function createApp(options: CreateAppOptions = {}) {
 
   // Montagem dos pagamentos: assinaturas (regra de acesso) e checkout.
   const paymentGateway = options.paymentGateway ?? new StripePaymentGateway(env.STRIPE_SECRET_KEY);
-  const subscriptionsService = new SubscriptionsService(new PrismaSubscriptionsRepository(prisma));
+  const subscriptionsService = new SubscriptionsService(new PrismaSubscriptionsRepository(prisma), paymentGateway);
   const checkoutService = new CheckoutService(plansRepository, usersRepository, subscriptionsService, paymentGateway, {
     appUrl: env.APP_URL,
   });
   const paymentsController = new PaymentsController(checkoutService);
-  const webhookController = new WebhookController(
-    new WebhookService({
-      verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
-      stripeEventsRepository: new PrismaStripeEventsRepository(prisma),
-      plansRepository,
-      usersRepository,
-      paymentGateway,
-      runInTransaction: createRunInTransaction(prisma),
-    }),
+  const subscriptionsController = new SubscriptionsController(subscriptionsService);
+
+  // Montagem dos downloads: pergunta ao subscriptionsService se o cliente tem acesso.
+  const downloadsController = new DownloadsController(
+    new DownloadsService(new PrismaSpreadsheetsRepository(prisma), subscriptionsService),
   );
+  const webhookController = new WebhookController(createWebhookService(paymentGateway));
 
   // O webhook vem ANTES do express.json(): ele precisa do corpo bruto para
   // conferir a assinatura do Stripe (TDD-003 §5.5). Se o express.json() viesse
@@ -95,6 +112,8 @@ export function createApp(options: CreateAppOptions = {}) {
   // Rotas protegidas: cada router aplica o requireAuth em todas as suas rotas.
   app.use("/users", createUsersRoutes(usersController, requireAuth));
   app.use("/payments", createPaymentsRoutes(paymentsController, requireAuth));
+  app.use("/subscriptions", createSubscriptionsRoutes(subscriptionsController, requireAuth));
+  app.use("/spreadsheets", createDownloadsRoutes(downloadsController, requireAuth));
 
   app.use(errorHandler);
 

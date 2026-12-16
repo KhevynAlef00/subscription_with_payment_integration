@@ -1,12 +1,15 @@
-import type { Subscription, SubscriptionStatus } from "../generated/prisma/client.js";
+import type { Plan, Subscription, SubscriptionStatus } from "../generated/prisma/client.js";
 import type { DatabaseClient } from "../shared/database/prisma.js";
 
 // Repository de assinaturas (o "R" do CMSR): a única camada que lê e grava a tabela subscriptions.
 export interface SubscriptionsRepository {
-  findByUserId(userId: string): Promise<Subscription[]>;
+  // As assinaturas do cliente, cada uma com o seu plano, da mais recente para a mais antiga.
+  findByUserId(userId: string): Promise<SubscriptionWithPlan[]>;
   // Grava o retrato da assinatura: cria se não existe, sobrescreve se existe.
   upsertByStripeSubscriptionId(data: SubscriptionData): Promise<Subscription>;
 }
+
+export type SubscriptionWithPlan = Subscription & { plan: Plan };
 
 export type SubscriptionData = {
   stripeSubscriptionId: string;
@@ -24,7 +27,11 @@ export class PrismaSubscriptionsRepository implements SubscriptionsRepository {
   // A mais recente primeiro. Um cliente pode ter várias ao longo do tempo
   // (ex.: assinou, cancelou e assinou de novo).
   findByUserId(userId: string) {
-    return this.prisma.subscription.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+    return this.prisma.subscription.findMany({
+      where: { userId },
+      include: { plan: true },
+      orderBy: { createdAt: "desc" },
+    });
   }
 
   // Grava o ESTADO, nunca soma nada (decisão I2 da RFC-003). Gravar duas
