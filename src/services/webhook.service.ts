@@ -8,7 +8,7 @@ import type { PaymentGateway } from "../shared/payments/payment-gateway.js";
 import { extractSubscriptionId, HANDLED_EVENT_TYPES } from "../shared/payments/stripe-mappers.js";
 import type { StripeWebhookVerifier } from "../shared/payments/stripe-webhook-verifier.js";
 
-// O resultado de processar um evento, para o log e para o reprocessamento (etapa 3).
+// O resultado de processar um evento, para o log e para o reprocessamento.
 export type ProcessResult = "processado" | "duplicado" | "ignorado";
 
 // O formato de evento que os mapeadores esperam (o Stripe.Event do SDK).
@@ -65,10 +65,10 @@ export class WebhookService {
   }
 
   // Aplica o efeito de um evento já gravado (TDD-003 §5.6). Recebe só o ID e
-  // lê o resto do banco: assim pode ser chamada pela rota e, na etapa 3, pelo
-  // comando de reprocessamento.
+  // lê o resto do banco: assim pode ser chamada pela rota e pelo comando de
+  // reprocessamento (scripts/reprocess-events.ts).
   async processStripeEvent(eventId: string): Promise<ProcessResult> {
-    const { stripeEventsRepository, plansRepository, paymentGateway, runInTransaction } = this.dependencies;
+    const { stripeEventsRepository } = this.dependencies;
 
     // 1. Já foi processado (ou ignorado)? Então é um aviso repetido (AC-023).
     const storedEvent = await stripeEventsRepository.findById(eventId);
@@ -79,9 +79,28 @@ export class WebhookService {
       return "duplicado";
     }
 
+    // Se qualquer passo daqui para baixo falhar (Stripe fora do ar, plano
+    // desconhecido, banco), a transação é desfeita e o evento fica FAILED com
+    // o motivo (AC-033). O erro sobe: a rota responde 500 e o Stripe reenvia;
+    // o `npm run events:reprocess` também tenta de novo.
+    try {
+      return await this.applyEvent(eventId, storedEvent.payload as unknown as StripeEventPayload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await stripeEventsRepository.markFailed(eventId, message);
+      console.error(`webhook.failed id=${eventId} error=${message}`);
+      throw error;
+    }
+  }
+
+  // Os passos 2 a 4 do TDD-003 §5.6: descobrir a assinatura, buscar o estado
+  // atual no Stripe e gravar, numa transação.
+  private async applyEvent(eventId: string, payload: StripeEventPayload): Promise<ProcessResult> {
+    const { stripeEventsRepository, plansRepository, paymentGateway, runInTransaction } = this.dependencies;
+
     // 2. De qual assinatura o evento fala? Pagamento avulso ou fatura avulsa
     //    não falam de nenhuma: não há nada a sincronizar.
-    const subscriptionId = extractSubscriptionId(storedEvent.payload as unknown as StripeEventPayload);
+    const subscriptionId = extractSubscriptionId(payload);
     if (!subscriptionId) {
       await stripeEventsRepository.markIgnored(eventId);
       return "ignorado";

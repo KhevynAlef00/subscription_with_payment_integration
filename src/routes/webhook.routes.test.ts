@@ -289,3 +289,43 @@ test("@spec:AC-032 o acesso vale até o fim do período e acaba quando a assinat
   assert.equal(deleted.status, 200);
   assert.equal(await userHasAccess(user.id), false);
 });
+
+test("@spec:AC-033 Stripe fora do ar: resposta 500, evento FAILED e nenhuma assinatura gravada", async () => {
+  const { user } = await createCustomerAndPlan();
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id }));
+  paymentGateway.failNextRetrieve();
+  const event = checkoutSessionCompleted("sub_test_1");
+
+  const response = await sendStripeEvent(event);
+
+  assert.equal(response.status, 500); // o Stripe entende que precisa reenviar
+  const savedEvent = await prisma.stripeEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.equal(savedEvent.status, "FAILED");
+  assert.equal(savedEvent.attempts, 1);
+  assert.match(savedEvent.lastError ?? "", /Stripe fora do ar/);
+  assert.equal(await prisma.subscription.count(), 0); // nada pela metade
+
+  // O Stripe reenvia o mesmo aviso, agora com o Stripe de volta.
+  const retry = await sendStripeEvent(event);
+
+  assert.equal(retry.status, 200);
+  assert.equal(await prisma.subscription.count(), 1);
+  const retriedEvent = await prisma.stripeEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.equal(retriedEvent.status, "PROCESSED");
+  assert.equal(retriedEvent.attempts, 2);
+});
+
+test("erro dentro da transação desfaz tudo: o evento não fica PROCESSED sem a assinatura", async () => {
+  await createCustomerAndPlan();
+  // Assinatura sem userId e com um cliente do Stripe que nenhum usuário tem.
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: null, customerId: "cus_ninguem" }));
+  const event = subscriptionEvent("customer.subscription.created", "sub_test_1");
+
+  const response = await sendStripeEvent(event);
+
+  assert.equal(response.status, 500);
+  const savedEvent = await prisma.stripeEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.equal(savedEvent.status, "FAILED");
+  assert.match(savedEvent.lastError ?? "", /não tem usuário/);
+  assert.equal(await prisma.subscription.count(), 0);
+});

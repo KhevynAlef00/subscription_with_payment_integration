@@ -1,11 +1,11 @@
 {
   "feature": "pagamentos",
-  "timestamp": "2026-12-16T19:26:38.147Z",
-  "gitRev": "c95dbe3",
+  "timestamp": "2026-12-16T19:28:40.131Z",
+  "gitRev": "8076245",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 105,
+  "testsParsed": 111,
   "results": {
     "AC-013": {
       "status": "pass",
@@ -85,6 +85,11 @@
     "AC-028": {
       "status": "pass",
       "testName": "@spec:AC-028 pagamento recusado tira o acesso, e o pagamento em dia devolve",
+      "method": "tap"
+    },
+    "AC-033": {
+      "status": "pass",
+      "testName": "@spec:AC-033 Stripe fora do ar: resposta 500, evento FAILED e nenhuma assinatura gravada",
       "method": "tap"
     },
     "AC-029": {

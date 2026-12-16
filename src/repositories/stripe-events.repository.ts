@@ -12,6 +12,11 @@ export interface StripeEventsRepository {
   markProcessed(id: string): Promise<boolean>;
   // Marca como IGNORED um evento tratado que não fala de assinatura (ex.: pagamento avulso).
   markIgnored(id: string): Promise<void>;
+  // Marca como FAILED, guardando o motivo (só se ainda estiver pendente).
+  markFailed(id: string, errorMessage: string): Promise<void>;
+  // Os eventos que o reprocessamento deve tentar de novo, do mais antigo para o
+  // mais novo: os FAILED e os RECEIVED gravados antes de `receivedBefore`.
+  findEventsToReprocess(receivedBefore: Date): Promise<StripeEvent[]>;
 }
 
 export type NewStripeEvent = {
@@ -51,7 +56,26 @@ export class PrismaStripeEventsRepository implements StripeEventsRepository {
       data: { status: "IGNORED", processedAt: new Date(), attempts: { increment: 1 } },
     });
   }
+
+  // Também é condicional: se outro processo já processou o evento, um erro
+  // atrasado deste processo não pode "desfazer" o PROCESSED.
+  async markFailed(id: string, errorMessage: string) {
+    await this.prisma.stripeEvent.updateMany({
+      where: { id, status: { in: PENDING_STATUSES } },
+      data: { status: "FAILED", lastError: errorMessage.slice(0, MAX_ERROR_LENGTH), attempts: { increment: 1 } },
+    });
+  }
+
+  findEventsToReprocess(receivedBefore: Date) {
+    return this.prisma.stripeEvent.findMany({
+      where: { OR: [{ status: "FAILED" }, { status: "RECEIVED", receivedAt: { lt: receivedBefore } }] },
+      orderBy: { receivedAt: "asc" },
+    });
+  }
 }
+
+// O motivo da falha é cortado neste tamanho: é para diagnóstico, não um log completo.
+const MAX_ERROR_LENGTH = 500;
 
 // Eventos que ainda precisam ser processados.
 const PENDING_STATUSES: StripeEventStatus[] = ["RECEIVED", "FAILED"];

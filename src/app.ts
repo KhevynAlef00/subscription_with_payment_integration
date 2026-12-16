@@ -37,6 +37,20 @@ import type { PaymentGateway } from "./shared/payments/payment-gateway.js";
 import { StripePaymentGateway } from "./shared/payments/stripe-gateway.js";
 import { createStripeWebhookVerifier } from "./shared/payments/stripe-webhook-verifier.js";
 
+// Monta o service dos webhooks. Fica separado porque o comando de
+// reprocessamento (scripts/reprocess-events.ts) usa exatamente o mesmo
+// service, sem precisar do Express.
+export function createWebhookService(paymentGateway: PaymentGateway) {
+  return new WebhookService({
+    verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
+    stripeEventsRepository: new PrismaStripeEventsRepository(prisma),
+    plansRepository: new PrismaPlansRepository(prisma),
+    usersRepository: new PrismaUsersRepository(prisma),
+    paymentGateway,
+    runInTransaction: createRunInTransaction(prisma),
+  });
+}
+
 // Opções para os testes ligarem ou desligarem peças da aplicação.
 export type CreateAppOptions = {
   // Limite de tentativas por IP. Padrão: ligado, menos nos testes (NODE_ENV=test).
@@ -79,16 +93,7 @@ export function createApp(options: CreateAppOptions = {}) {
   const downloadsController = new DownloadsController(
     new DownloadsService(new PrismaSpreadsheetsRepository(prisma), subscriptionsService),
   );
-  const webhookController = new WebhookController(
-    new WebhookService({
-      verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
-      stripeEventsRepository: new PrismaStripeEventsRepository(prisma),
-      plansRepository,
-      usersRepository,
-      paymentGateway,
-      runInTransaction: createRunInTransaction(prisma),
-    }),
-  );
+  const webhookController = new WebhookController(createWebhookService(paymentGateway));
 
   // O webhook vem ANTES do express.json(): ele precisa do corpo bruto para
   // conferir a assinatura do Stripe (TDD-003 §5.5). Se o express.json() viesse

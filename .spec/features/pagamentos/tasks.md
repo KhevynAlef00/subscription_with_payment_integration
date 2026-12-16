@@ -97,11 +97,11 @@
 - Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/webhook.routes.test.ts, src/routes/checkout.routes.test.ts, src/app.ts
 - Notas: TDD-003 etapa 9 e §5.8. O pedido só avisa o Stripe (`cancelAtPeriodEnd`). O banco muda depois, pelo webhook, como no P1. **Resultado (2026-12-16):** o `SubscriptionsService` passa a receber o `paymentGateway`. Resposta `202 { message, accessUntil }`, com a data no fuso de São Paulo (`15/01/2027`). Sem assinatura ativa → `404`; falha do Stripe → `502`. Commit: `feat(subscriptions): cancelamento ao fim do período`.
 
-## T-020 — Falhas e reprocessamento de eventos [pendente]
+## T-020 — Falhas e reprocessamento de eventos [concluida]
 
 - Refs: AC-033
-- Arquivos: src/services/webhook.service.ts, src/routes/webhook.routes.test.ts, scripts/reprocess-events.ts, test/reprocess-events.test.ts, package.json
-- Notas: TDD-003 etapa 10 e §5.9. Erro → transação desfeita, evento `FAILED` com `lastError`, resposta `500`. `npm run events:reprocess` reprocessa os `FAILED` e os `RECEIVED` com mais de 5 minutos. O teste fica em `test/`, não em `scripts/` como no TDD §9.2, porque o `npm test` só procura testes em `src/` e `test/`. Commit: `feat(payments): falhas e reprocessamento de eventos`.
+- Arquivos: src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/app.ts, src/routes/webhook.routes.test.ts, scripts/reprocess-events.ts, test/reprocess-events.test.ts, package.json
+- Notas: TDD-003 etapa 10 e §5.9. Erro → transação desfeita, evento `FAILED` com `lastError`, resposta `500`. `npm run events:reprocess` reprocessa os `FAILED` e os `RECEIVED` com mais de 5 minutos. O teste fica em `test/`, não em `scripts/` como no TDD §9.2, porque o `npm test` só procura testes em `src/` e `test/`. **Resultado (2026-12-16):** o `markFailed` também é condicional (não desfaz um `PROCESSED` de outro processo), e o `lastError` é cortado em 500 caracteres. O `createWebhookService` saiu do `createApp` para o app e o comando montarem o MESMO service. Um evento que falha no reprocessamento não impede os outros; o comando sai com código 1 se algum falhar. Commit: `feat(payments): falhas e reprocessamento de eventos`.
 - Esforço: alto
 
 ## T-021 — README com a demonstração do pagamento [pendente]
