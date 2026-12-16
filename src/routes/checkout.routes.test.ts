@@ -40,7 +40,7 @@ function createPlan(overrides: { active?: boolean } = {}) {
 }
 
 function userHasAccess(userId: string) {
-  return new SubscriptionsService(new PrismaSubscriptionsRepository(prisma)).userHasAccess(userId);
+  return new SubscriptionsService(new PrismaSubscriptionsRepository(prisma), paymentGateway).userHasAccess(userId);
 }
 
 test("@spec:AC-015 o cliente logado recebe o link da página de pagamento do Stripe", async () => {

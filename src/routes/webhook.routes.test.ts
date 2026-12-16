@@ -38,7 +38,7 @@ async function createCustomerAndPlan() {
 }
 
 function userHasAccess(userId: string) {
-  return new SubscriptionsService(new PrismaSubscriptionsRepository(prisma)).userHasAccess(userId);
+  return new SubscriptionsService(new PrismaSubscriptionsRepository(prisma), paymentGateway).userHasAccess(userId);
 }
 
 // Os objetos que vêm dentro dos eventos, só com os campos que o sistema lê.
@@ -262,4 +262,30 @@ test("@spec:AC-028 pagamento recusado tira o acesso, e o pagamento em dia devolv
 
   assert.equal(invoicePaid.status, 200);
   assert.equal(await userHasAccess(user.id), true);
+});
+
+test("@spec:AC-032 o acesso vale até o fim do período e acaba quando a assinatura termina", async () => {
+  const { user } = await createCustomerAndPlan();
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "active" }));
+  await sendStripeEvent(checkoutSessionCompleted("sub_test_1"));
+
+  // O cliente pediu o cancelamento: no Stripe, continua active, com o cancelamento marcado.
+  await paymentGateway.cancelAtPeriodEnd("sub_test_1");
+  const updated = await sendStripeEvent(
+    subscriptionEvent("customer.subscription.updated", "sub_test_1", { cancel_at_period_end: true }),
+  );
+
+  assert.equal(updated.status, 200);
+  const marked = await prisma.subscription.findUniqueOrThrow({ where: { stripeSubscriptionId: "sub_test_1" } });
+  assert.equal(marked.cancelAtPeriodEnd, true);
+  assert.equal(await userHasAccess(user.id), true); // ainda dentro do período que já foi pago
+
+  // Chegou o fim do período: o Stripe encerra a assinatura.
+  paymentGateway.setSubscription(
+    buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "canceled", cancelAtPeriodEnd: true }),
+  );
+  const deleted = await sendStripeEvent(subscriptionEvent("customer.subscription.deleted", "sub_test_1"));
+
+  assert.equal(deleted.status, 200);
+  assert.equal(await userHasAccess(user.id), false);
 });

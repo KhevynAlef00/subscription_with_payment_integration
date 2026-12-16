@@ -44,7 +44,7 @@ function createSubscription(data: NewSubscription) {
       userId: data.userId,
       planId: data.planId,
       status: data.status ?? "active",
-      currentPeriodEnd: new Date("2027-01-15T00:00:00.000Z"),
+      currentPeriodEnd: new Date("2027-01-15T12:00:00.000Z"),
       cancelAtPeriodEnd: data.cancelAtPeriodEnd ?? false,
       lastSyncedAt: new Date(),
     },
@@ -64,7 +64,7 @@ test("@spec:AC-029 o cliente vê a situação da assinatura, e quem não assinou
   assert.deepEqual(subscriberResponse.body, {
     status: "active",
     plan: { id: plan.id, name: "Plano mensal", interval: "month" },
-    currentPeriodEnd: "2027-01-15T00:00:00.000Z",
+    currentPeriodEnd: "2027-01-15T12:00:00.000Z",
     cancelAtPeriodEnd: false,
     hasAccess: true,
   });
@@ -100,4 +100,36 @@ test("pagamento atrasado aparece como past_due e sem acesso", async () => {
 
   assert.equal(response.body.status, "past_due");
   assert.equal(response.body.hasAccess, false);
+});
+
+test("@spec:AC-031 pedir o cancelamento avisa o Stripe e não muda nada aqui ainda", async () => {
+  const plan = await createPlan();
+  const { user, cookie } = await createUserAndLogin(app);
+  const subscriptionBefore = await createSubscription({ userId: user.id, planId: plan.id, stripeSubscriptionId: "sub_test_1" });
+
+  const response = await request(app).post("/subscriptions/me/cancel").set("Cookie", cookie);
+
+  assert.equal(response.status, 202);
+  assert.deepEqual(response.body, {
+    message: "Cancelamento solicitado; o acesso vale até 15/01/2027.",
+    accessUntil: "2027-01-15T12:00:00.000Z",
+  });
+  assert.deepEqual(paymentGateway.calls.cancelAtPeriodEnd, ["sub_test_1"]); // o Stripe recebeu o pedido
+  // O banco continua igual: quem muda o banco é o webhook que vem depois.
+  const subscriptionAfter = await prisma.subscription.findUniqueOrThrow({ where: { id: subscriptionBefore.id } });
+  assert.deepEqual(subscriptionAfter, subscriptionBefore);
+});
+
+test("quem não tem assinatura ativa não tem o que cancelar (404), e nada vai para o Stripe", async () => {
+  const plan = await createPlan();
+  const { user, cookie } = await createUserAndLogin(app);
+  await createSubscription({ userId: user.id, planId: plan.id, status: "canceled" });
+
+  const response = await request(app).post("/subscriptions/me/cancel").set("Cookie", cookie);
+  const visitor = await request(app).post("/subscriptions/me/cancel");
+
+  assert.equal(response.status, 404);
+  assert.equal(response.body.message, "Você não tem uma assinatura ativa para cancelar");
+  assert.equal(paymentGateway.calls.cancelAtPeriodEnd.length, 0);
+  assert.equal(visitor.status, 401);
 });

@@ -1,11 +1,11 @@
 {
   "feature": "pagamentos",
-  "timestamp": "2026-12-16T19:25:24.748Z",
-  "gitRev": "d7ea071",
+  "timestamp": "2026-12-16T19:26:38.147Z",
+  "gitRev": "c95dbe3",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 102,
+  "testsParsed": 105,
   "results": {
     "AC-013": {
       "status": "pass",
@@ -90,6 +90,16 @@
     "AC-029": {
       "status": "pass",
       "testName": "@spec:AC-029 o cliente vê a situação da assinatura, e quem não assinou vê status null",
+      "method": "tap"
+    },
+    "AC-031": {
+      "status": "pass",
+      "testName": "@spec:AC-031 pedir o cancelamento avisa o Stripe e não muda nada aqui ainda",
+      "method": "tap"
+    },
+    "AC-032": {
+      "status": "pass",
+      "testName": "@spec:AC-032 o acesso vale até o fim do período e acaba quando a assinatura termina",
       "method": "tap"
     },
     "AC-030": {

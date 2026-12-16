@@ -8,6 +8,7 @@ export function createSubscriptionsRoutes(subscriptionsController: Subscriptions
 
   router.use(requireAuth);
   router.get("/me", subscriptionsController.getMySubscription);
+  router.post("/me/cancel", subscriptionsController.cancelMySubscription);
 
   return router;
 }

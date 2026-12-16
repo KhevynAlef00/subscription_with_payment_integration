@@ -91,11 +91,11 @@
 - Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/routes/subscriptions.routes.test.ts, src/routes/downloads.routes.ts, src/controllers/downloads.controller.ts, src/services/downloads.service.ts, src/repositories/downloads.repository.ts, src/routes/downloads.routes.test.ts, src/routes/webhook.routes.test.ts, assets/spreadsheets/, prisma/seed.ts, package.json, src/app.ts
 - Notas: TDD-003 etapa 8, §5.2 e §5.7. `GET /subscriptions/me`, `GET /spreadsheets` e `GET /spreadsheets/:id/download`. `npm run db:seed` cadastra as planilhas de exemplo (ASM-006). **Resultado (2026-12-16):** a assinatura "atual" é a mais recente que dá acesso, ou a mais recente (TDD-003 §5.3); o `userHasAccess` usa a mesma escolha. Duas planilhas de exemplo (`planilha-alimentacao.xlsx`, `planilha-treinos.xlsx`), geradas sem dependência nova. O download usa `path.basename` e `res.download` com `root`, para nunca sair de `assets/spreadsheets`. Commit: `feat(subscriptions): regra de acesso e download`.
 
-## T-019 — Cancelamento ao fim do período [pendente]
+## T-019 — Cancelamento ao fim do período [concluida]
 
 - Refs: AC-031, AC-032
-- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/webhook.routes.test.ts
-- Notas: TDD-003 etapa 9 e §5.8. O pedido só avisa o Stripe (`cancelAtPeriodEnd`). O banco muda depois, pelo webhook, como no P1. Commit: `feat(subscriptions): cancelamento ao fim do período`.
+- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/webhook.routes.test.ts, src/routes/checkout.routes.test.ts, src/app.ts
+- Notas: TDD-003 etapa 9 e §5.8. O pedido só avisa o Stripe (`cancelAtPeriodEnd`). O banco muda depois, pelo webhook, como no P1. **Resultado (2026-12-16):** o `SubscriptionsService` passa a receber o `paymentGateway`. Resposta `202 { message, accessUntil }`, com a data no fuso de São Paulo (`15/01/2027`). Sem assinatura ativa → `404`; falha do Stripe → `502`. Commit: `feat(subscriptions): cancelamento ao fim do período`.
 
 ## T-020 — Falhas e reprocessamento de eventos [pendente]
 

@@ -14,4 +14,12 @@ export class SubscriptionsController {
 
     res.status(200).json(subscription);
   };
+
+  // POST /subscriptions/me/cancel: 202 = "pedido aceito, o efeito vem depois"
+  // (quando o webhook do Stripe chegar).
+  cancelMySubscription = async (req: Request, res: Response) => {
+    const result = await this.subscriptionsService.cancelMySubscription(getLoggedUser(req).id);
+
+    res.status(202).json(result);
+  };
 }

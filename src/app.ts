@@ -68,7 +68,7 @@ export function createApp(options: CreateAppOptions = {}) {
 
   // Montagem dos pagamentos: assinaturas (regra de acesso) e checkout.
   const paymentGateway = options.paymentGateway ?? new StripePaymentGateway(env.STRIPE_SECRET_KEY);
-  const subscriptionsService = new SubscriptionsService(new PrismaSubscriptionsRepository(prisma));
+  const subscriptionsService = new SubscriptionsService(new PrismaSubscriptionsRepository(prisma), paymentGateway);
   const checkoutService = new CheckoutService(plansRepository, usersRepository, subscriptionsService, paymentGateway, {
     appUrl: env.APP_URL,
   });
