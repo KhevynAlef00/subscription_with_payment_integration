@@ -374,10 +374,10 @@
       "codigo": "VERIFY_OBSOLETO",
       "feature": "cadastro-login",
       "ref": "—",
-      "ocorrencias": 4,
+      "ocorrencias": 5,
       "primeiraVez": "2026-12-15T19:17:54.006Z",
-      "ultimaVez": "2026-12-16T17:21:12.687Z",
-      "gitRev": "25a996b"
+      "ultimaVez": "2026-12-16T19:29:58.654Z",
+      "gitRev": "879006c"
     },
     "Q_ABERTA::pagamentos::Q-001": {
       "codigo": "Q_ABERTA",
@@ -689,19 +689,19 @@
       "codigo": "REVISAO_IMPACTO_PENDENTE",
       "feature": "pagamentos",
       "ref": ".spec/features/pagamentos/governance.json",
-      "ocorrencias": 1,
+      "ocorrencias": 2,
       "primeiraVez": "2026-12-16T17:21:12.686Z",
-      "ultimaVez": "2026-12-16T17:21:12.687Z",
-      "gitRev": "25a996b"
+      "ultimaVez": "2026-12-16T19:29:58.654Z",
+      "gitRev": "879006c"
     },
     "DECISAO_CLIENTE_PENDENTE::pagamentos::.spec/features/pagamentos/governance.json": {
       "codigo": "DECISAO_CLIENTE_PENDENTE",
       "feature": "pagamentos",
       "ref": ".spec/features/pagamentos/governance.json",
-      "ocorrencias": 1,
+      "ocorrencias": 2,
       "primeiraVez": "2026-12-16T17:21:12.687Z",
-      "ultimaVez": "2026-12-16T17:21:12.687Z",
-      "gitRev": "25a996b"
+      "ultimaVez": "2026-12-16T19:29:58.654Z",
+      "gitRev": "879006c"
     }
   }
 }
