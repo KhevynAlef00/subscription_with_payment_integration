@@ -1,4 +1,5 @@
-import type { Prisma, PrismaClient, StripeEvent, StripeEventStatus } from "../generated/prisma/client.js";
+import type { Prisma, StripeEvent, StripeEventStatus } from "../generated/prisma/client.js";
+import type { DatabaseClient } from "../shared/database/prisma.js";
 
 // Repository da "caixa de entrada" dos webhooks (tabela stripe_events, TDD-003 §5.5).
 // Cada aviso do Stripe é gravado aqui com o próprio ID do evento (evt_...).
@@ -6,6 +7,11 @@ export interface StripeEventsRepository {
   // Grava o evento se ele ainda não existe. Um evento repetido não dá erro: é só ignorado.
   createIfAbsent(data: NewStripeEvent): Promise<void>;
   findById(id: string): Promise<StripeEvent | null>;
+  // Marca como PROCESSED só se ainda estiver pendente (RECEIVED ou FAILED).
+  // Devolve false se outro processo já marcou: é a trava contra duplicados.
+  markProcessed(id: string): Promise<boolean>;
+  // Marca como IGNORED um evento tratado que não fala de assinatura (ex.: pagamento avulso).
+  markIgnored(id: string): Promise<void>;
 }
 
 export type NewStripeEvent = {
@@ -14,9 +20,6 @@ export type NewStripeEvent = {
   status: StripeEventStatus;
   payload: Prisma.InputJsonValue;
 };
-
-// Aceita o cliente normal ou o de uma transação ($transaction).
-export type DatabaseClient = PrismaClient | Prisma.TransactionClient;
 
 export class PrismaStripeEventsRepository implements StripeEventsRepository {
   constructor(private readonly prisma: DatabaseClient) {}
@@ -30,4 +33,25 @@ export class PrismaStripeEventsRepository implements StripeEventsRepository {
   findById(id: string) {
     return this.prisma.stripeEvent.findUnique({ where: { id } });
   }
+
+  // UPDATE ... WHERE id = ? AND status IN (RECEIVED, FAILED).
+  // Se dois processos tentam ao mesmo tempo, o banco trava a linha: o segundo
+  // espera o primeiro terminar, encontra PROCESSED e não atualiza nada (count = 0).
+  async markProcessed(id: string) {
+    const { count } = await this.prisma.stripeEvent.updateMany({
+      where: { id, status: { in: PENDING_STATUSES } },
+      data: { status: "PROCESSED", processedAt: new Date(), attempts: { increment: 1 } },
+    });
+    return count === 1;
+  }
+
+  async markIgnored(id: string) {
+    await this.prisma.stripeEvent.updateMany({
+      where: { id, status: { in: PENDING_STATUSES } },
+      data: { status: "IGNORED", processedAt: new Date(), attempts: { increment: 1 } },
+    });
+  }
 }
+
+// Eventos que ainda precisam ser processados.
+const PENDING_STATUSES: StripeEventStatus[] = ["RECEIVED", "FAILED"];

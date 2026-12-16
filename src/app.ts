@@ -4,6 +4,7 @@ import { CatalogController } from "./controllers/catalog.controller.js";
 import { PaymentsController } from "./controllers/payments.controller.js";
 import { WebhookController } from "./controllers/webhook.controller.js";
 import { PrismaStripeEventsRepository } from "./repositories/stripe-events.repository.js";
+import { createRunInTransaction } from "./repositories/transaction.js";
 import { createWebhookRoutes } from "./routes/webhook.routes.js";
 import { WebhookService } from "./services/webhook.service.js";
 import { PrismaSubscriptionsRepository } from "./repositories/subscriptions.repository.js";
@@ -67,10 +68,13 @@ export function createApp(options: CreateAppOptions = {}) {
   });
   const paymentsController = new PaymentsController(checkoutService);
   const webhookController = new WebhookController(
-    new WebhookService(
-      createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
-      new PrismaStripeEventsRepository(prisma),
-    ),
+    new WebhookService({
+      verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
+      stripeEventsRepository: new PrismaStripeEventsRepository(prisma),
+      plansRepository,
+      paymentGateway,
+      runInTransaction: createRunInTransaction(prisma),
+    }),
   );
 
   // O webhook vem ANTES do express.json(): ele precisa do corpo bruto para

@@ -70,10 +70,10 @@
 - Arquivos: src/routes/webhook.routes.ts, src/controllers/webhook.controller.ts, src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/app.ts
 - Notas: TDD-003 etapa 5 e §5.5. A rota usa `express.raw` e é registrada **antes** do `express.json()`. Nada é gravado antes de a assinatura ser verificada. Pode andar junto com a T-013/T-014, se os arquivos não se cruzarem (os três mexem em `src/app.ts`). Commit: `feat(payments): webhook com verificação de assinatura`.
 
-## T-016 — Processamento idempotente dos eventos [pendente]
+## T-016 — Processamento idempotente dos eventos [em-andamento]
 
 - Refs: AC-022, AC-023, AC-024, AC-025
-- Arquivos: src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/repositories/catalog.repository.ts, src/repositories/users.repository.ts
+- Arquivos: src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/repositories/catalog.repository.ts, src/repositories/users.repository.ts, src/repositories/transaction.ts, src/shared/database/prisma.ts, src/app.ts
 - Notas: TDD-003 etapa 6 e §5.6. `processStripeEvent(eventId)`: tabela `stripe_events` como caixa de entrada, `UPDATE` condicional dentro da transação (resolve o duplicado em paralelo) e *upsert* que grava o estado, sem somar. Depende da T-015. Commit: `feat(payments): processamento idempotente de eventos`.
 - Esforço: alto
 
