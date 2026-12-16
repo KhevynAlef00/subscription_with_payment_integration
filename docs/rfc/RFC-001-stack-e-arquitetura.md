@@ -319,6 +319,8 @@ src/
     payment-webhook.worker.ts      # (substituído: RFC-003 W1 processa webhooks na requisição)
 ```
 
+> **Atualização (2026-12-16): pastas por camada.** A árvore acima é a proposta original. As pastas passaram a ser **por camada** (`src/routes/`, `src/controllers/`, `src/services/`, `src/repositories/`, `src/schemas/`), e cada arquivo leva o nome do assunto (`users.service.ts`, `catalog.repository.ts`). A arquitetura continua sendo a A1: as mesmas camadas, a mesma direção controller → service → repository e as mesmas interfaces. Mudou só a forma de agrupar os arquivos. **Motivo:** é o formato CMSR que o autor já conhece dos cursos de Node.js, e o projeto tem fins de aprendizado. A troca foi feita antes de criar os assuntos de pagamentos, assinaturas e downloads, quando custava menos. `*.dto.ts` virou `*.schema.ts` (TDD-002 §5.1). Detalhes no [TDD-002 §5.1](../tdd/TDD-002-cadastro-login.md#51-componentes).
+
 Regras da arquitetura:
 - **Controller → Service → Repository**, sempre nessa direção. O service depende de uma **interface** de repository (inversão de dependência), o que permite testar com um repository em memória.
 - **Integrações externas** (gateway de pagamento, storage S3/R2, e-mail) ficam atrás de interfaces (`PaymentGateway`, `FileStorage`). Trocar Stripe por Mercado Pago muda um arquivo, não o domínio.
@@ -326,7 +328,7 @@ Regras da arquitetura:
 - ~~Webhooks: a API só valida a assinatura, grava o evento e enfileira. O worker processa com **chave de idempotência**.~~ **Substituído pela RFC-003 (W1):** a API valida a assinatura, grava o evento e processa na mesma transação; a função de processamento fica isolada para poder ir para um worker no futuro (W2).
 
 - **Prós:** separação clara e testável; um deploy só (simples para time pequeno); cada módulo pode virar um serviço separado no futuro sem reescrever o domínio.
-- **Contras:** exige disciplina para não deixar um módulo acessar o repository do outro; Redis vira uma dependência a mais.
+- **Contras:** exige disciplina para não deixar um módulo acessar o repository do outro; Redis vira uma dependência a mais. Com pastas por camada (atualização de 2026-12-16), essa fronteira entre assuntos não aparece nas pastas: ela vale pela regra de que um service só usa o repository do próprio assunto, ou recebe o de outro explicitamente pelo construtor.
 
 | Concorrência | Paralelismo | Manutenção | **Total** |
 |---|---|---|---|

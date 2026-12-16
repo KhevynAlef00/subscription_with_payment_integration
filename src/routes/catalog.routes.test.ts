@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
 import request from "supertest";
-import { createApp } from "../../app.js";
-import { prisma } from "../../shared/database/prisma.js";
-import { cleanDatabase, disconnectDatabase } from "../../../test/helpers/database.js";
+import { createApp } from "../app.js";
+import { prisma } from "../shared/database/prisma.js";
+import { cleanDatabase, disconnectDatabase } from "../../test/helpers/database.js";
 
 beforeEach(async () => {
   await cleanDatabase();

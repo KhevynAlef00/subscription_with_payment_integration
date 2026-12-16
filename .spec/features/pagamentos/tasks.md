@@ -53,7 +53,7 @@
 ## T-013 — Planos criados no Stripe pelo seed e listados em GET /plans [concluida]
 
 - Refs: AC-014, US-005
-- Arquivos: scripts/stripe-seed.ts, src/modules/catalog/catalog.routes.ts, src/modules/catalog/catalog.controller.ts, src/modules/catalog/catalog.service.ts, src/modules/catalog/catalog.repository.ts, src/modules/catalog/catalog.routes.test.ts, src/app.ts, package.json
+- Arquivos: scripts/stripe-seed.ts, src/routes/catalog.routes.ts, src/controllers/catalog.controller.ts, src/services/catalog.service.ts, src/repositories/catalog.repository.ts, src/routes/catalog.routes.test.ts, src/app.ts, package.json
 - Notas: TDD-003 etapa 3 e §17. `npm run stripe:seed` é idempotente: procura o preço pelo `lookup_key` antes de criar, e grava ou atualiza a tabela `plans`. Valores dos planos: ASM-005. Commit: `feat(catalog): planos sincronizados com o Stripe`.
 
 <!-- ============ ETAPA 2 — Checkout e webhook ============ -->
@@ -61,26 +61,26 @@
 ## T-014 — Checkout com Stripe Checkout [pendente]
 
 - Refs: AC-015, AC-016, AC-017, AC-018, AC-019
-- Arquivos: src/modules/payments/payments.routes.ts, src/modules/payments/payments.controller.ts, src/modules/payments/payments.schema.ts, src/modules/payments/checkout.service.ts, src/modules/payments/checkout.routes.test.ts, src/modules/subscriptions/access-policy.ts, src/modules/subscriptions/access-policy.test.ts, src/modules/subscriptions/subscriptions.service.ts, src/modules/subscriptions/subscriptions.repository.ts, src/modules/users/users.repository.ts, src/app.ts, src/server.ts
+- Arquivos: src/routes/payments.routes.ts, src/controllers/payments.controller.ts, src/schemas/payments.schema.ts, src/services/checkout.service.ts, src/routes/checkout.routes.test.ts, src/services/access-policy.ts, src/services/access-policy.test.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/repositories/users.repository.ts, src/app.ts, src/server.ts
 - Notas: TDD-003 etapa 4, §5.4 e §5.7. A regra de acesso (`hasAccess`, `userHasAccess`) foi antecipada para cá (ver "Divisão em 3 etapas" na spec). O `createApp` passa a receber o `paymentGateway`, para os testes usarem o Stripe falso. Chaves de idempotência: `customer:<userId>` e `checkout:<userId>:<planId>:<janela de 10 min>`. Falha do Stripe → `502`. Commit: `feat(payments): checkout com Stripe Checkout`.
 
 ## T-015 — Webhook com verificação de assinatura [pendente]
 
 - Refs: AC-020, AC-021
-- Arquivos: src/modules/payments/webhook.routes.ts, src/modules/payments/webhook.controller.ts, src/modules/payments/webhook.service.ts, src/modules/payments/stripe-events.repository.ts, src/modules/payments/webhook.routes.test.ts, src/app.ts
+- Arquivos: src/routes/webhook.routes.ts, src/controllers/webhook.controller.ts, src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/app.ts
 - Notas: TDD-003 etapa 5 e §5.5. A rota usa `express.raw` e é registrada **antes** do `express.json()`. Nada é gravado antes de a assinatura ser verificada. Pode andar junto com a T-013/T-014, se os arquivos não se cruzarem (os três mexem em `src/app.ts`). Commit: `feat(payments): webhook com verificação de assinatura`.
 
 ## T-016 — Processamento idempotente dos eventos [pendente]
 
 - Refs: AC-022, AC-023, AC-024, AC-025
-- Arquivos: src/modules/payments/webhook.service.ts, src/modules/payments/stripe-events.repository.ts, src/modules/payments/webhook.routes.test.ts, src/modules/subscriptions/subscriptions.service.ts, src/modules/subscriptions/subscriptions.repository.ts, src/modules/catalog/catalog.repository.ts, src/modules/users/users.repository.ts
+- Arquivos: src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/repositories/catalog.repository.ts, src/repositories/users.repository.ts
 - Notas: TDD-003 etapa 6 e §5.6. `processStripeEvent(eventId)`: tabela `stripe_events` como caixa de entrada, `UPDATE` condicional dentro da transação (resolve o duplicado em paralelo) e *upsert* que grava o estado, sem somar. Depende da T-015. Commit: `feat(payments): processamento idempotente de eventos`.
 - Esforço: alto
 
 ## T-017 — Estado sempre buscado no Stripe (eventos fora de ordem) [pendente]
 
 - Refs: AC-026, AC-027
-- Arquivos: src/modules/payments/webhook.service.ts, src/modules/payments/webhook.routes.test.ts, src/modules/subscriptions/subscriptions.service.ts
+- Arquivos: src/services/webhook.service.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts
 - Notas: TDD-003 etapa 7 e §5.6 (O2). O conteúdo do evento nunca vira estado: vale o `retrieveSubscription` de agora. O usuário vem de `metadata.userId` ou do `stripeCustomerId`. Depende da T-016. Commit: `feat(subscriptions): estado sincronizado com o Stripe`.
 
 <!-- ====== ETAPA 3 — Acesso, cancelamento e falhas ====== -->
@@ -88,19 +88,19 @@
 ## T-018 — Minha assinatura, downloads e pagamento atrasado [pendente]
 
 - Refs: AC-028, AC-029, AC-030
-- Arquivos: src/modules/subscriptions/subscriptions.routes.ts, src/modules/subscriptions/subscriptions.controller.ts, src/modules/subscriptions/subscriptions.service.ts, src/modules/subscriptions/subscriptions.routes.test.ts, src/modules/downloads/downloads.routes.ts, src/modules/downloads/downloads.controller.ts, src/modules/downloads/downloads.service.ts, src/modules/downloads/downloads.repository.ts, src/modules/downloads/downloads.routes.test.ts, src/modules/payments/webhook.routes.test.ts, assets/spreadsheets/, prisma/seed.ts, package.json, src/app.ts
+- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/downloads.routes.ts, src/controllers/downloads.controller.ts, src/services/downloads.service.ts, src/repositories/downloads.repository.ts, src/routes/downloads.routes.test.ts, src/routes/webhook.routes.test.ts, assets/spreadsheets/, prisma/seed.ts, package.json, src/app.ts
 - Notas: TDD-003 etapa 8, §5.2 e §5.7. `GET /subscriptions/me`, `GET /spreadsheets` e `GET /spreadsheets/:id/download`. `npm run db:seed` cadastra as planilhas de exemplo (ASM-006). Commit: `feat(subscriptions): regra de acesso e download`.
 
 ## T-019 — Cancelamento ao fim do período [pendente]
 
 - Refs: AC-031, AC-032
-- Arquivos: src/modules/subscriptions/subscriptions.routes.ts, src/modules/subscriptions/subscriptions.controller.ts, src/modules/subscriptions/subscriptions.service.ts, src/modules/subscriptions/subscriptions.routes.test.ts, src/modules/payments/webhook.routes.test.ts
+- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/webhook.routes.test.ts
 - Notas: TDD-003 etapa 9 e §5.8. O pedido só avisa o Stripe (`cancelAtPeriodEnd`). O banco muda depois, pelo webhook, como no P1. Commit: `feat(subscriptions): cancelamento ao fim do período`.
 
 ## T-020 — Falhas e reprocessamento de eventos [pendente]
 
 - Refs: AC-033
-- Arquivos: src/modules/payments/webhook.service.ts, src/modules/payments/webhook.routes.test.ts, scripts/reprocess-events.ts, test/reprocess-events.test.ts, package.json
+- Arquivos: src/services/webhook.service.ts, src/routes/webhook.routes.test.ts, scripts/reprocess-events.ts, test/reprocess-events.test.ts, package.json
 - Notas: TDD-003 etapa 10 e §5.9. Erro → transação desfeita, evento `FAILED` com `lastError`, resposta `500`. `npm run events:reprocess` reprocessa os `FAILED` e os `RECEIVED` com mais de 5 minutos. O teste fica em `test/`, não em `scripts/` como no TDD §9.2, porque o `npm test` só procura testes em `src/` e `test/`. Commit: `feat(payments): falhas e reprocessamento de eventos`.
 - Esforço: alto
 

@@ -6,7 +6,7 @@
 //
 // Como ele sabe que o preço já existe? Pelo lookup_key, um "apelido" fixo que
 // damos a cada preço no Stripe. Antes de criar, o seed procura pelo apelido.
-import { PrismaPlansRepository } from "../src/modules/catalog/catalog.repository.js";
+import { PrismaPlansRepository } from "../src/repositories/catalog.repository.js";
 import { env } from "../src/shared/config/env.js";
 import { prisma } from "../src/shared/database/prisma.js";
 import { createStripeClient } from "../src/shared/payments/stripe-gateway.js";

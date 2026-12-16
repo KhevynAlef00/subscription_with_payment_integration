@@ -1,12 +1,12 @@
 import type { Request, Response } from "express";
-import { getLoggedUser } from "../../shared/auth/require-auth.js";
+import { getLoggedUser } from "../shared/auth/require-auth.js";
 import {
   SESSION_COOKIE_NAME,
   sessionCookieOptions,
   sessionCookieOptionsWithMaxAge,
-} from "../../shared/auth/session-cookie.js";
-import { loginSchema, registerSchema } from "./users.schema.js";
-import type { UsersService } from "./users.service.js";
+} from "../shared/auth/session-cookie.js";
+import { loginSchema, registerSchema } from "../schemas/users.schema.js";
+import type { UsersService } from "../services/users.service.js";
 
 // Controller de usuários (o "C" do CMSR): cuida só do HTTP.
 // 1. valida a entrada com o schema  2. chama o service  3. monta a resposta.

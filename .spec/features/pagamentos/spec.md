@@ -44,15 +44,15 @@ A etapa 12 do TDD (CI no GitHub Actions) fica para quando o repositório for pub
 
 ## Arquitetura e nomes
 
-Estilo CMSR do [TDD-002 §5.1](../../../docs/tdd/TDD-002-cadastro-login.md#51-componentes): rotas → controller → service → repository, com schemas Zod em `*.schema.ts` e models no `schema.prisma`.
+Estilo CMSR do [TDD-002 §5.1](../../../docs/tdd/TDD-002-cadastro-login.md#51-componentes): rotas → controller → service → repository, com schemas Zod em `*.schema.ts` e models no `schema.prisma`. As pastas são **por camada** (`src/controllers/`, `src/services/`, `src/repositories/`, `src/schemas/`, `src/routes/`), conforme a atualização de 2026-12-16 da RFC-001.
 
-| Módulo / pasta | Arquivos | Responsabilidade |
+| Assunto | Arquivos (cada um na pasta da sua camada) | Responsabilidade |
 |---|---|---|
-| `src/shared/payments/` | `payment-gateway.ts`, `stripe-gateway.ts`, `stripe-webhook-verifier.ts`, `stripe-mappers.ts` | Tudo o que fala com o Stripe. Só aqui o SDK `stripe` é importado |
-| `src/modules/catalog/` | `catalog.routes.ts`, `catalog.controller.ts`, `catalog.service.ts`, `catalog.repository.ts` | Planos: `GET /plans` |
-| `src/modules/payments/` | `payments.routes.ts`, `payments.controller.ts`, `payments.schema.ts`, `checkout.service.ts`, `webhook.routes.ts`, `webhook.controller.ts`, `webhook.service.ts`, `stripe-events.repository.ts` | Checkout e recebimento/processamento dos webhooks |
-| `src/modules/subscriptions/` | `subscriptions.routes.ts`, `subscriptions.controller.ts`, `subscriptions.service.ts`, `subscriptions.repository.ts`, `access-policy.ts` | Estado da assinatura e a regra de acesso |
-| `src/modules/downloads/` | `downloads.routes.ts`, `downloads.controller.ts`, `downloads.service.ts`, `downloads.repository.ts` | Lista e download das planilhas |
+| Stripe (`src/shared/payments/`) | `payment-gateway.ts`, `stripe-gateway.ts`, `stripe-webhook-verifier.ts`, `stripe-mappers.ts` | Tudo o que fala com o Stripe. Só aqui o SDK `stripe` é importado |
+| Catálogo | `routes/catalog.routes.ts`, `controllers/catalog.controller.ts`, `services/catalog.service.ts`, `repositories/catalog.repository.ts` | Planos: `GET /plans` |
+| Pagamentos | `routes/payments.routes.ts`, `controllers/payments.controller.ts`, `schemas/payments.schema.ts`, `services/checkout.service.ts`, `routes/webhook.routes.ts`, `controllers/webhook.controller.ts`, `services/webhook.service.ts`, `repositories/stripe-events.repository.ts` | Checkout e recebimento/processamento dos webhooks |
+| Assinaturas | `routes/subscriptions.routes.ts`, `controllers/subscriptions.controller.ts`, `services/subscriptions.service.ts`, `repositories/subscriptions.repository.ts`, `services/access-policy.ts` | Estado da assinatura e a regra de acesso |
+| Downloads | `routes/downloads.routes.ts`, `controllers/downloads.controller.ts`, `services/downloads.service.ts`, `repositories/downloads.repository.ts` | Lista e download das planilhas |
 | `scripts/` | `stripe-seed.ts`, `reprocess-events.ts` | Comandos `npm run stripe:seed` e `npm run events:reprocess` |
 | `test/fakes/`, `test/helpers/`, `test/fixtures/stripe/` | `fake-payment-gateway.ts`, `stripe-webhook.ts`, eventos reais em JSON | Stripe falso em memória, assinatura de webhooks de teste, payloads reais |
 

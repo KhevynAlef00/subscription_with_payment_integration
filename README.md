@@ -44,19 +44,18 @@ Só é preciso deixar o **Docker aberto**. `npm run dev`, `npm test` e `npm run 
 
 ## Arquitetura: CMSR (monólito modular em camadas)
 
-Cada módulo é organizado em **C**ontroller, **M**odel, **S**ervice, **R**epository e **S**chemas ([TDD-002 §5.1](docs/tdd/TDD-002-cadastro-login.md#51-componentes)). Os nomes de pastas, arquivos e funções são simples e autoexplicativos, porque o projeto tem fins de aprendizado.
+O código é organizado em **C**ontroller, **M**odel, **S**ervice, **R**epository e **S**chemas, com uma pasta por camada ([TDD-002 §5.1](docs/tdd/TDD-002-cadastro-login.md#51-componentes)). Cada arquivo leva o nome do assunto (`users`, `catalog`, `payments`, `subscriptions`, `downloads`) e da camada: `users.service.ts`. Os nomes de pastas, arquivos e funções são simples e autoexplicativos, porque o projeto tem fins de aprendizado.
 
 ```
 prisma/schema.prisma         # Model: as tabelas do banco (o Prisma gera os tipos)
 src/
   app.ts                     # createApp(): monta a aplicação (usado pelo server.ts e pelos testes)
   server.ts                  # Abre a porta HTTP
-  modules/<modulo>/          # users, catalog, subscriptions, payments, downloads
-    <modulo>.routes.ts       # Liga cada URL a um método do controller
-    <modulo>.controller.ts   # Controller: valida a entrada com o schema, chama o service, responde
-    <modulo>.service.ts      # Service: regras de negócio, sem Express nem Prisma
-    <modulo>.repository.ts   # Repository: única camada que acessa o banco, atrás de uma interface
-    <modulo>.schema.ts       # Schemas: validação de entrada com Zod
+  routes/                    # <assunto>.routes.ts: liga cada URL a um método do controller (+ testes de rota)
+  controllers/               # <assunto>.controller.ts: valida a entrada com o schema, chama o service, responde
+  services/                  # <assunto>.service.ts: regras de negócio, sem Express nem Prisma
+  repositories/              # <assunto>.repository.ts: única camada que acessa o banco, atrás de uma interface
+  schemas/                   # <assunto>.schema.ts: validação de entrada com Zod
   shared/
     auth/                    # Senhas (Argon2id), sessões, cookie, requireAuth e limite de tentativas
     config/env.ts            # Variáveis de ambiente validadas

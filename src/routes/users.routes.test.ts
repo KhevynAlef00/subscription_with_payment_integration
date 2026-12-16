@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, test } from "node:test";
 import request from "supertest";
-import { createApp } from "../../app.js";
-import { hashSessionToken } from "../../shared/auth/session.service.js";
-import { prisma } from "../../shared/database/prisma.js";
-import { createUserAndLogin } from "../../../test/helpers/auth.js";
-import { cleanDatabase, disconnectDatabase } from "../../../test/helpers/database.js";
+import { createApp } from "../app.js";
+import { hashSessionToken } from "../shared/auth/session.service.js";
+import { prisma } from "../shared/database/prisma.js";
+import { createUserAndLogin } from "../../test/helpers/auth.js";
+import { cleanDatabase, disconnectDatabase } from "../../test/helpers/database.js";
 
 // Testes de integração: requisições HTTP de verdade contra o app e o banco de teste.
 

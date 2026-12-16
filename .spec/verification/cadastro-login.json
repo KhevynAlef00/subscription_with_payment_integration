@@ -1,11 +1,11 @@
 {
   "feature": "cadastro-login",
-  "timestamp": "2026-12-15T22:18:23.521Z",
-  "gitRev": "adc937f",
+  "timestamp": "2026-12-16T16:41:19.089Z",
+  "gitRev": "6619554",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 50,
+  "testsParsed": 65,
   "results": {
     "AC-001": {
       "status": "pass",

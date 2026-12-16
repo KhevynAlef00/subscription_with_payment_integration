@@ -1,4 +1,4 @@
-import type { Plan, PrismaClient } from "../../generated/prisma/client.js";
+import type { Plan, PrismaClient } from "../generated/prisma/client.js";
 
 // Repository de planos (o "R" do CMSR): a única camada que lê e grava a tabela plans.
 export interface PlansRepository {

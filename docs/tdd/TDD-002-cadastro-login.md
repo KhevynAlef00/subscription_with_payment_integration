@@ -63,12 +63,11 @@ Custo de não fazer: o TDD-003 teria de usar um usuário "fixo" de mentira, e os
 
 ```
 src/
-  modules/users/
-    users.routes.ts        # /auth/* (públicas) e /users/me (protegida)
-    users.controller.ts    # valida com Zod, chama o service, monta a resposta e o cookie
-    users.service.ts       # register, login, logout, getMe (sem Express e sem Prisma)
-    users.repository.ts    # interface UsersRepository + implementação Prisma
-    users.schema.ts        # schemas Zod: registerSchema, loginSchema
+  routes/users.routes.ts              # /auth/* (públicas) e /users/me (protegida)
+  controllers/users.controller.ts     # valida com Zod, chama o service, monta a resposta e o cookie
+  services/users.service.ts           # register, login, logout, getMe (sem Express e sem Prisma)
+  repositories/users.repository.ts    # interface UsersRepository + implementação Prisma
+  schemas/users.schema.ts             # schemas Zod: registerSchema, loginSchema
   shared/auth/
     password-hasher.ts     # interface PasswordHasher { hash, verify } + implementação argon2
     session.service.ts     # create, resolve, revoke (token → hash → tabela sessions)
@@ -78,15 +77,16 @@ src/
 
 A dependência segue a RFC-001: controller → service → repository. O service recebe `UsersRepository`, `PasswordHasher` e `SessionService` por parâmetro do construtor. Assim, ele é testável sem HTTP.
 
-**Estilo de arquitetura: CMSR.** O projeto inteiro (este TDD, o TDD-003 e os próximos) organiza cada módulo em **C**ontroller, **M**odel, **S**ervice, **R**epository e **S**chemas. É a forma concreta da Opção A1 da RFC-001:
+**Estilo de arquitetura: CMSR.** O projeto inteiro (este TDD, o TDD-003 e os próximos) organiza o código em **C**ontroller, **M**odel, **S**ervice, **R**epository e **S**chemas, com **uma pasta por camada** (atualização de 2026-12-16 da RFC-001; antes era uma pasta por módulo). É a forma concreta da Opção A1 da RFC-001:
 
 | Camada | Onde fica | Responsabilidade |
 |---|---|---|
-| Controller | `<modulo>.controller.ts` | Recebe a requisição, valida com o schema, chama o service e devolve a resposta |
-| Model | `prisma/schema.prisma` | Tabelas do banco. O Prisma gera os tipos, então não há arquivo de model por módulo |
-| Service | `<modulo>.service.ts` | Regras de negócio, sem Express e sem Prisma |
-| Repository | `<modulo>.repository.ts` | Única camada que acessa o banco |
-| Schemas | `<modulo>.schema.ts` | Validação de entrada com Zod |
+| Rotas | `src/routes/<assunto>.routes.ts` | Liga cada URL a um método do controller |
+| Controller | `src/controllers/<assunto>.controller.ts` | Recebe a requisição, valida com o schema, chama o service e devolve a resposta |
+| Model | `prisma/schema.prisma` | Tabelas do banco. O Prisma gera os tipos, então não há arquivo de model por assunto |
+| Service | `src/services/<assunto>.service.ts` | Regras de negócio, sem Express e sem Prisma |
+| Repository | `src/repositories/<assunto>.repository.ts` | Única camada que acessa o banco |
+| Schemas | `src/schemas/<assunto>.schema.ts` | Validação de entrada com Zod |
 
 O arquivo `<modulo>.routes.ts` só liga cada URL a um método do controller. Por ser um projeto de aprendizado, pastas, arquivos e funções usam nomes simples e autoexplicativos (ex.: `registerUser`, `hashPassword`). Decisão de Khevyn Alef em 2026-12-13; na v1.0 deste TDD, o arquivo de schemas se chamava `users.dto.ts`.
 
@@ -231,9 +231,9 @@ As etapas são sequenciais: cada uma usa a anterior. Só a 7 pode ser feita em p
 
 | Camada | Arquivo | Critérios |
 |---|---|---|
-| Unitário | `src/modules/users/users.schema.test.ts` | AC-AUTH-02, 03, 04, 12 (schemas Zod sem HTTP) |
+| Unitário | `src/schemas/users.schema.test.ts` | AC-AUTH-02, 03, 04, 12 (schemas Zod sem HTTP) |
 | Unitário | `src/shared/auth/session.service.test.ts` | Token aleatório, hash diferente do token, expiração |
-| Integração | `src/modules/users/users.routes.test.ts` | AC-AUTH-01 a 12, via `supertest` contra o `app` e o banco de teste |
+| Integração | `src/routes/users.routes.test.ts` | AC-AUTH-01 a 12, via `supertest` contra o `app` e o banco de teste |
 
 Os nomes dos testes começam pelo ID do critério, por exemplo `test("AC-AUTH-08: senha errada e e-mail inexistente recebem a mesma resposta 401", ...)`. Assim, a saída do `npm test` serve como lista de comportamentos para o avaliador.
 
@@ -335,7 +335,7 @@ Estimativa: 2 a 4 dias de trabalho, com incerteza alta por ser a primeira implem
 
 ```
 PRD-000 (§4.3 clientes, Princípio 1) ─┐
-PRD-002 (cadastro pelo cliente) ──────┼─► RFC-002 "Resultado" (v1) ─► TDD-002 ─► AC-AUTH-01..12 ─► src/modules/users/*.test.ts
+PRD-002 (cadastro pelo cliente) ──────┼─► RFC-002 "Resultado" (v1) ─► TDD-002 ─► AC-AUTH-01..12 ─► src/{routes,schemas}/users.*.test.ts
 RFC-001 (camadas, Zod, Prisma) ───────┘                                  │
                                                                           └─► TDD-003 (usa requireAuth e users.id)
 ```

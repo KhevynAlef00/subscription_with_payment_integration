@@ -1,5 +1,5 @@
-import { Prisma, type PrismaClient, type User } from "../../generated/prisma/client.js";
-import { AppError } from "../../shared/errors/app-error.js";
+import { Prisma, type PrismaClient, type User } from "../generated/prisma/client.js";
+import { AppError } from "../shared/errors/app-error.js";
 
 // Repository de usuários (o "R" do CMSR): a única camada que fala com o banco.
 // O service conhece só esta interface; nos testes ela pode ser trocada por uma falsa.

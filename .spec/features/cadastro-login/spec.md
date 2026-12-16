@@ -34,11 +34,11 @@ Arquitetura em camadas **controller → service → repository**, com **schemas*
 
 | Camada | Arquivo | Responsabilidade | Funções principais |
 |---|---|---|---|
-| Rotas | `src/modules/users/users.routes.ts` | Liga cada URL a um método do controller | `createAuthRoutes`, `createUsersRoutes` |
-| Controller | `src/modules/users/users.controller.ts` | Valida a entrada com o schema, chama o service, devolve a resposta e o cookie | `register`, `login`, `logout`, `getMe` |
-| Service | `src/modules/users/users.service.ts` | Regras de negócio, sem Express e sem Prisma | `registerUser`, `loginUser`, `logoutUser`, `getUserById` |
-| Repository | `src/modules/users/users.repository.ts` | Única camada que acessa o banco (Prisma) | `PrismaUsersRepository`: `findByEmail`, `findById`, `create` |
-| Schema | `src/modules/users/users.schema.ts` | Regras de validação com Zod | `registerSchema`, `loginSchema` |
+| Rotas | `src/routes/users.routes.ts` | Liga cada URL a um método do controller | `createAuthRoutes`, `createUsersRoutes` |
+| Controller | `src/controllers/users.controller.ts` | Valida a entrada com o schema, chama o service, devolve a resposta e o cookie | `register`, `login`, `logout`, `getMe` |
+| Service | `src/services/users.service.ts` | Regras de negócio, sem Express e sem Prisma | `registerUser`, `loginUser`, `logoutUser`, `getUserById` |
+| Repository | `src/repositories/users.repository.ts` | Única camada que acessa o banco (Prisma) | `PrismaUsersRepository`: `findByEmail`, `findById`, `create` |
+| Schema | `src/schemas/users.schema.ts` | Regras de validação com Zod | `registerSchema`, `loginSchema` |
 | Model | `prisma/schema.prisma` | Tabelas `User` e `Session` | — |
 
 Peças de autenticação compartilhadas com os outros módulos ficam em `src/shared/auth/`:

@@ -1,6 +1,6 @@
 import { type RequestHandler, Router } from "express";
-import type { RateLimits } from "../../shared/auth/rate-limit.js";
-import type { UsersController } from "./users.controller.js";
+import type { RateLimits } from "../shared/auth/rate-limit.js";
+import type { UsersController } from "../controllers/users.controller.js";
 
 // Rotas públicas de autenticação: /auth/...
 export function createAuthRoutes(usersController: UsersController, rateLimits: RateLimits) {
