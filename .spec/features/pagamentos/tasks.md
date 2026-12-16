@@ -58,26 +58,26 @@
 
 <!-- ============ ETAPA 2 — Checkout e webhook ============ -->
 
-## T-014 — Checkout com Stripe Checkout [em-andamento]
+## T-014 — Checkout com Stripe Checkout [concluida]
 
 - Refs: AC-015, AC-016, AC-017, AC-018, AC-019
 - Arquivos: src/routes/payments.routes.ts, src/controllers/payments.controller.ts, src/schemas/payments.schema.ts, src/services/checkout.service.ts, src/routes/checkout.routes.test.ts, src/services/access-policy.ts, src/services/access-policy.test.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/repositories/users.repository.ts, src/repositories/catalog.repository.ts, src/app.ts, src/server.ts
 - Notas: TDD-003 etapa 4, §5.4 e §5.7. A regra de acesso (`hasAccess`, `userHasAccess`) foi antecipada para cá (ver "Divisão em 3 etapas" na spec). O `createApp` passa a receber o `paymentGateway`, para os testes usarem o Stripe falso. Chaves de idempotência: `customer:<userId>` e `checkout:<userId>:<planId>:<janela de 10 min>`. Falha do Stripe → `502`. Commit: `feat(payments): checkout com Stripe Checkout`.
 
-## T-015 — Webhook com verificação de assinatura [em-andamento]
+## T-015 — Webhook com verificação de assinatura [concluida]
 
 - Refs: AC-020, AC-021
 - Arquivos: src/routes/webhook.routes.ts, src/controllers/webhook.controller.ts, src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/app.ts
 - Notas: TDD-003 etapa 5 e §5.5. A rota usa `express.raw` e é registrada **antes** do `express.json()`. Nada é gravado antes de a assinatura ser verificada. Pode andar junto com a T-013/T-014, se os arquivos não se cruzarem (os três mexem em `src/app.ts`). Commit: `feat(payments): webhook com verificação de assinatura`.
 
-## T-016 — Processamento idempotente dos eventos [em-andamento]
+## T-016 — Processamento idempotente dos eventos [concluida]
 
 - Refs: AC-022, AC-023, AC-024, AC-025
 - Arquivos: src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/repositories/catalog.repository.ts, src/repositories/users.repository.ts, src/repositories/transaction.ts, src/shared/database/prisma.ts, src/app.ts
 - Notas: TDD-003 etapa 6 e §5.6. `processStripeEvent(eventId)`: tabela `stripe_events` como caixa de entrada, `UPDATE` condicional dentro da transação (resolve o duplicado em paralelo) e *upsert* que grava o estado, sem somar. Depende da T-015. Commit: `feat(payments): processamento idempotente de eventos`.
 - Esforço: alto
 
-## T-017 — Estado sempre buscado no Stripe (eventos fora de ordem) [em-andamento]
+## T-017 — Estado sempre buscado no Stripe (eventos fora de ordem) [concluida]
 
 - Refs: AC-026, AC-027
 - Arquivos: src/services/webhook.service.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts, src/app.ts
