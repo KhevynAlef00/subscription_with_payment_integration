@@ -13,6 +13,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "npm run db:up && prisma migrate dev && prisma generate",
     "stripe:seed": "tsx scripts/stripe-seed.ts",
+    "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
     "pretest": "npm run db:up && prisma generate && NODE_ENV=test prisma migrate deploy",
     "test": "node --env-file=.env.test --import tsx --test --test-concurrency=1 --test-reporter=tap \"src/**/*.test.ts\" \"test/**/*.test.ts\""

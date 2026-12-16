@@ -242,3 +242,24 @@ test("sem userId nos metadados, o usuário é encontrado pelo cliente do Stripe"
   const subscription = await prisma.subscription.findUniqueOrThrow({ where: { stripeSubscriptionId: "sub_test_1" } });
   assert.equal(subscription.userId, user.id);
 });
+
+test("@spec:AC-028 pagamento recusado tira o acesso, e o pagamento em dia devolve", async () => {
+  const { user } = await createCustomerAndPlan();
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "active" }));
+  await sendStripeEvent(checkoutSessionCompleted("sub_test_1"));
+  assert.equal(await userHasAccess(user.id), true);
+
+  // A renovação falhou: no Stripe, a assinatura fica past_due (pagamento atrasado).
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "past_due" }));
+  const paymentFailed = await sendStripeEvent(invoiceEvent("invoice.payment_failed", "sub_test_1"));
+
+  assert.equal(paymentFailed.status, 200);
+  assert.equal(await userHasAccess(user.id), false); // sem período de graça (ASM-007)
+
+  // O cliente trocou o cartão e o Stripe cobrou de novo: a assinatura volta a active.
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "active" }));
+  const invoicePaid = await sendStripeEvent(invoiceEvent("invoice.paid", "sub_test_1"));
+
+  assert.equal(invoicePaid.status, 200);
+  assert.equal(await userHasAccess(user.id), true);
+});

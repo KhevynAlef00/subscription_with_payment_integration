@@ -1,11 +1,11 @@
 {
   "feature": "pagamentos",
-  "timestamp": "2026-12-16T17:21:07.130Z",
-  "gitRev": "25a996b",
+  "timestamp": "2026-12-16T19:25:24.748Z",
+  "gitRev": "d7ea071",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 93,
+  "testsParsed": 102,
   "results": {
     "AC-013": {
       "status": "pass",
@@ -80,6 +80,21 @@
     "AC-027": {
       "status": "pass",
       "testName": "@spec:AC-027 aviso de assinatura que chega antes do checkout é ligado ao cliente certo",
+      "method": "tap"
+    },
+    "AC-028": {
+      "status": "pass",
+      "testName": "@spec:AC-028 pagamento recusado tira o acesso, e o pagamento em dia devolve",
+      "method": "tap"
+    },
+    "AC-029": {
+      "status": "pass",
+      "testName": "@spec:AC-029 o cliente vê a situação da assinatura, e quem não assinou vê status null",
+      "method": "tap"
+    },
+    "AC-030": {
+      "status": "pass",
+      "testName": "@spec:AC-030 só quem tem acesso baixa a planilha",
       "method": "tap"
     }
   },

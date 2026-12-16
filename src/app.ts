@@ -1,6 +1,12 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import { CatalogController } from "./controllers/catalog.controller.js";
+import { DownloadsController } from "./controllers/downloads.controller.js";
+import { SubscriptionsController } from "./controllers/subscriptions.controller.js";
+import { PrismaSpreadsheetsRepository } from "./repositories/downloads.repository.js";
+import { createDownloadsRoutes } from "./routes/downloads.routes.js";
+import { createSubscriptionsRoutes } from "./routes/subscriptions.routes.js";
+import { DownloadsService } from "./services/downloads.service.js";
 import { PaymentsController } from "./controllers/payments.controller.js";
 import { WebhookController } from "./controllers/webhook.controller.js";
 import { PrismaStripeEventsRepository } from "./repositories/stripe-events.repository.js";
@@ -67,6 +73,12 @@ export function createApp(options: CreateAppOptions = {}) {
     appUrl: env.APP_URL,
   });
   const paymentsController = new PaymentsController(checkoutService);
+  const subscriptionsController = new SubscriptionsController(subscriptionsService);
+
+  // Montagem dos downloads: pergunta ao subscriptionsService se o cliente tem acesso.
+  const downloadsController = new DownloadsController(
+    new DownloadsService(new PrismaSpreadsheetsRepository(prisma), subscriptionsService),
+  );
   const webhookController = new WebhookController(
     new WebhookService({
       verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
@@ -95,6 +107,8 @@ export function createApp(options: CreateAppOptions = {}) {
   // Rotas protegidas: cada router aplica o requireAuth em todas as suas rotas.
   app.use("/users", createUsersRoutes(usersController, requireAuth));
   app.use("/payments", createPaymentsRoutes(paymentsController, requireAuth));
+  app.use("/subscriptions", createSubscriptionsRoutes(subscriptionsController, requireAuth));
+  app.use("/spreadsheets", createDownloadsRoutes(downloadsController, requireAuth));
 
   app.use(errorHandler);
 

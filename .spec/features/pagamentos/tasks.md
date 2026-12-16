@@ -85,11 +85,11 @@
 
 <!-- ====== ETAPA 3 — Acesso, cancelamento e falhas ====== -->
 
-## T-018 — Minha assinatura, downloads e pagamento atrasado [pendente]
+## T-018 — Minha assinatura, downloads e pagamento atrasado [concluida]
 
 - Refs: AC-028, AC-029, AC-030
-- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/routes/subscriptions.routes.test.ts, src/routes/downloads.routes.ts, src/controllers/downloads.controller.ts, src/services/downloads.service.ts, src/repositories/downloads.repository.ts, src/routes/downloads.routes.test.ts, src/routes/webhook.routes.test.ts, assets/spreadsheets/, prisma/seed.ts, package.json, src/app.ts
-- Notas: TDD-003 etapa 8, §5.2 e §5.7. `GET /subscriptions/me`, `GET /spreadsheets` e `GET /spreadsheets/:id/download`. `npm run db:seed` cadastra as planilhas de exemplo (ASM-006). Commit: `feat(subscriptions): regra de acesso e download`.
+- Arquivos: src/routes/subscriptions.routes.ts, src/controllers/subscriptions.controller.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/routes/subscriptions.routes.test.ts, src/routes/downloads.routes.ts, src/controllers/downloads.controller.ts, src/services/downloads.service.ts, src/repositories/downloads.repository.ts, src/routes/downloads.routes.test.ts, src/routes/webhook.routes.test.ts, assets/spreadsheets/, prisma/seed.ts, package.json, src/app.ts
+- Notas: TDD-003 etapa 8, §5.2 e §5.7. `GET /subscriptions/me`, `GET /spreadsheets` e `GET /spreadsheets/:id/download`. `npm run db:seed` cadastra as planilhas de exemplo (ASM-006). **Resultado (2026-12-16):** a assinatura "atual" é a mais recente que dá acesso, ou a mais recente (TDD-003 §5.3); o `userHasAccess` usa a mesma escolha. Duas planilhas de exemplo (`planilha-alimentacao.xlsx`, `planilha-treinos.xlsx`), geradas sem dependência nova. O download usa `path.basename` e `res.download` com `root`, para nunca sair de `assets/spreadsheets`. Commit: `feat(subscriptions): regra de acesso e download`.
 
 ## T-019 — Cancelamento ao fim do período [pendente]
 
