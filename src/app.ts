@@ -2,6 +2,10 @@ import cookieParser from "cookie-parser";
 import express from "express";
 import { CatalogController } from "./controllers/catalog.controller.js";
 import { PaymentsController } from "./controllers/payments.controller.js";
+import { WebhookController } from "./controllers/webhook.controller.js";
+import { PrismaStripeEventsRepository } from "./repositories/stripe-events.repository.js";
+import { createWebhookRoutes } from "./routes/webhook.routes.js";
+import { WebhookService } from "./services/webhook.service.js";
 import { PrismaSubscriptionsRepository } from "./repositories/subscriptions.repository.js";
 import { createCheckoutReturnRoutes, createPaymentsRoutes } from "./routes/payments.routes.js";
 import { CheckoutService } from "./services/checkout.service.js";
@@ -24,6 +28,7 @@ import { prisma } from "./shared/database/prisma.js";
 import { errorHandler } from "./shared/http/error-handler.js";
 import type { PaymentGateway } from "./shared/payments/payment-gateway.js";
 import { StripePaymentGateway } from "./shared/payments/stripe-gateway.js";
+import { createStripeWebhookVerifier } from "./shared/payments/stripe-webhook-verifier.js";
 
 // Opções para os testes ligarem ou desligarem peças da aplicação.
 export type CreateAppOptions = {
@@ -39,9 +44,6 @@ export type CreateAppOptions = {
 // e usam o supertest, sem precisar subir o servidor.
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
-
-  app.use(express.json());
-  app.use(cookieParser()); // lê os cookies da requisição e coloca em req.cookies
 
   // Peças de autenticação compartilhadas.
   const sessionService = new SessionService(new PrismaSessionsRepository(prisma));
@@ -64,6 +66,20 @@ export function createApp(options: CreateAppOptions = {}) {
     appUrl: env.APP_URL,
   });
   const paymentsController = new PaymentsController(checkoutService);
+  const webhookController = new WebhookController(
+    new WebhookService(
+      createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
+      new PrismaStripeEventsRepository(prisma),
+    ),
+  );
+
+  // O webhook vem ANTES do express.json(): ele precisa do corpo bruto para
+  // conferir a assinatura do Stripe (TDD-003 §5.5). Se o express.json() viesse
+  // antes, ele leria o corpo primeiro e a assinatura nunca conferiria.
+  app.use("/webhooks/stripe", createWebhookRoutes(webhookController));
+
+  app.use(express.json());
+  app.use(cookieParser()); // lê os cookies da requisição e coloca em req.cookies
 
   // Rotas públicas.
   app.use("/health", healthRoutes);

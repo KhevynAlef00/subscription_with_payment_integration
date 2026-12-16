@@ -64,7 +64,7 @@
 - Arquivos: src/routes/payments.routes.ts, src/controllers/payments.controller.ts, src/schemas/payments.schema.ts, src/services/checkout.service.ts, src/routes/checkout.routes.test.ts, src/services/access-policy.ts, src/services/access-policy.test.ts, src/services/subscriptions.service.ts, src/repositories/subscriptions.repository.ts, src/repositories/users.repository.ts, src/repositories/catalog.repository.ts, src/app.ts, src/server.ts
 - Notas: TDD-003 etapa 4, §5.4 e §5.7. A regra de acesso (`hasAccess`, `userHasAccess`) foi antecipada para cá (ver "Divisão em 3 etapas" na spec). O `createApp` passa a receber o `paymentGateway`, para os testes usarem o Stripe falso. Chaves de idempotência: `customer:<userId>` e `checkout:<userId>:<planId>:<janela de 10 min>`. Falha do Stripe → `502`. Commit: `feat(payments): checkout com Stripe Checkout`.
 
-## T-015 — Webhook com verificação de assinatura [pendente]
+## T-015 — Webhook com verificação de assinatura [em-andamento]
 
 - Refs: AC-020, AC-021
 - Arquivos: src/routes/webhook.routes.ts, src/controllers/webhook.controller.ts, src/services/webhook.service.ts, src/repositories/stripe-events.repository.ts, src/routes/webhook.routes.test.ts, src/app.ts
