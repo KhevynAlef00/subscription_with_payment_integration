@@ -7,6 +7,9 @@ export interface UsersRepository {
   findByEmail(email: string): Promise<User | null>;
   findById(id: string): Promise<User | null>;
   create(data: CreateUserData): Promise<User>;
+  // Pagamentos (TDD-003): o ID do cliente no Stripe (cus_...).
+  findByStripeCustomerId(stripeCustomerId: string): Promise<User | null>;
+  saveStripeCustomerId(userId: string, stripeCustomerId: string): Promise<void>;
 }
 
 export type CreateUserData = {
@@ -41,5 +44,13 @@ export class PrismaUsersRepository implements UsersRepository {
       }
       throw error;
     }
+  }
+
+  findByStripeCustomerId(stripeCustomerId: string) {
+    return this.prisma.user.findUnique({ where: { stripeCustomerId } });
+  }
+
+  async saveStripeCustomerId(userId: string, stripeCustomerId: string) {
+    await this.prisma.user.update({ where: { id: userId }, data: { stripeCustomerId } });
   }
 }

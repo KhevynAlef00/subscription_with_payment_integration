@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "large": false,
+  "domains": [],
+  "decisions": [
+    {
+      "conflictId": "impacto:cadastro-login",
+      "choice": "prosseguir",
+      "answer": "Prosseguir (Recomendado)",
+      "source": "AskUserQuestion no Claude Code (VS Code), 2026-12-16, resposta de Khevyn Alef sobre o impacto da etapa 2 de pagamentos",
+      "fingerprint": "060a699100892f262759d2c122fb94e7b709f2bd8ba00933e73cae6122d7f892",
+      "ownFingerprint": "5f76b536c3cd115ec0a870ae568ccce75a2353de345c72cb5ec7132079ee60a5",
+      "conflictFingerprint": "5a668c8ed3deca8246ee803618f04a6469619925c17316413279f2c3d4ef29f8",
+      "answeredAt": "2026-12-16T17:15:00.466Z"
+    }
+  ],
+  "clientRequest": "",
+  "review": {
+    "summary": "Etapa 2 (T-014 a T-017). Contratos lidos: constituição v1.1.1, spec/tasks de cadastro-login, spec/tasks de pagamentos, TDD-003 §5.1-5.7 e §9, TDD-002 §5.1. Impacto no domínio cadastro-login, todo aditivo: (1) users.repository.ts ganha findByStripeCustomerId e saveStripeCustomerId, sem mudar findByEmail/findById/create; (2) createApp passa a aceitar paymentGateway opcional (padrão: StripePaymentGateway com env.STRIPE_SECRET_KEY) e monta /webhooks/stripe com express.raw ANTES do express.json, sem mudar /auth, /users nem o tratamento de JSON inválido; (3) server.ts sem mudança necessária, porque o padrão do createApp já usa o gateway real. requireAuth é reaproveitado sem alteração. Não há contradição semântica com TDD-002/RFC-002 nem com a constituição (sem segredos no código).",
+    "reviewer": "Claude Code (VS Code), sessão de 2026-12-16, etapa 2 da spec de pagamentos",
+    "conflicts": [
+      {
+        "id": "impacto:cadastro-login",
+        "automatic": true,
+        "feature": "cadastro-login",
+        "summary": "A mudança interfere no domínio da feature cadastro-login.",
+        "files": [
+          ".env.test",
+          "README.md",
+          "package.json",
+          "prisma/migrations/",
+          "prisma/schema.prisma",
+          "src/app.ts",
+          "src/repositories/users.repository.ts",
+          "src/server.ts",
+          "src/shared/config/env.ts"
+        ],
+        "domains": [],
+        "rule": ".spec/features/cadastro-login/spec.md"
+      }
+    ],
+    "fingerprint": "060a699100892f262759d2c122fb94e7b709f2bd8ba00933e73cae6122d7f892",
+    "ownFingerprint": "5f76b536c3cd115ec0a870ae568ccce75a2353de345c72cb5ec7132079ee60a5",
+    "reviewedAt": "2026-12-16T16:48:15.275Z",
+    "documents": [
+      ".spec/features/cadastro-login/spec.md",
+      ".spec/features/cadastro-login/tasks.md",
+      ".spec/features/pagamentos/spec.md",
+      ".spec/features/pagamentos/tasks.md",
+      ".spec/constituicao.md",
+      "onpspec.config.json"
+    ]
+  }
+}

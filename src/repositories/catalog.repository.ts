@@ -3,6 +3,7 @@ import type { Plan, PrismaClient } from "../generated/prisma/client.js";
 // Repository de planos (o "R" do CMSR): a única camada que lê e grava a tabela plans.
 export interface PlansRepository {
   findActivePlans(): Promise<Plan[]>;
+  findActiveById(id: string): Promise<Plan | null>;
   upsertByStripePriceId(data: UpsertPlanData): Promise<Plan>;
 }
 
@@ -20,6 +21,11 @@ export class PrismaPlansRepository implements PlansRepository {
   // Do mais barato para o mais caro: a ordem em que o cliente quer ver.
   findActivePlans() {
     return this.prisma.plan.findMany({ where: { active: true }, orderBy: { amount: "asc" } });
+  }
+
+  // Usado pelo checkout: um plano desativado não pode mais ser assinado.
+  findActiveById(id: string) {
+    return this.prisma.plan.findFirst({ where: { id, active: true } });
   }
 
   // Usado pelo stripe:seed. "Upsert" = cria se não existe, atualiza se já existe.

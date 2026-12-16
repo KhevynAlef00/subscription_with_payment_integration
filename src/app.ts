@@ -1,6 +1,11 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import { CatalogController } from "./controllers/catalog.controller.js";
+import { PaymentsController } from "./controllers/payments.controller.js";
+import { PrismaSubscriptionsRepository } from "./repositories/subscriptions.repository.js";
+import { createCheckoutReturnRoutes, createPaymentsRoutes } from "./routes/payments.routes.js";
+import { CheckoutService } from "./services/checkout.service.js";
+import { SubscriptionsService } from "./services/subscriptions.service.js";
 import { PrismaPlansRepository } from "./repositories/catalog.repository.js";
 import { createCatalogRoutes } from "./routes/catalog.routes.js";
 import { CatalogService } from "./services/catalog.service.js";
@@ -17,11 +22,16 @@ import { SessionService } from "./shared/auth/session.service.js";
 import { env } from "./shared/config/env.js";
 import { prisma } from "./shared/database/prisma.js";
 import { errorHandler } from "./shared/http/error-handler.js";
+import type { PaymentGateway } from "./shared/payments/payment-gateway.js";
+import { StripePaymentGateway } from "./shared/payments/stripe-gateway.js";
 
 // Opções para os testes ligarem ou desligarem peças da aplicação.
 export type CreateAppOptions = {
   // Limite de tentativas por IP. Padrão: ligado, menos nos testes (NODE_ENV=test).
   rateLimitEnabled?: boolean;
+  // Quem fala com o Stripe. Padrão: o Stripe de verdade (modo de teste).
+  // Os testes passam o FakePaymentGateway, que não usa a rede (TDD-003 §9.1).
+  paymentGateway?: PaymentGateway;
 };
 
 // createApp monta a aplicação e devolve o Express pronto, sem abrir a porta.
@@ -44,15 +54,26 @@ export function createApp(options: CreateAppOptions = {}) {
   const usersController = new UsersController(usersService);
 
   // Montagem do módulo de catálogo (planos).
-  const catalogController = new CatalogController(new CatalogService(new PrismaPlansRepository(prisma)));
+  const plansRepository = new PrismaPlansRepository(prisma);
+  const catalogController = new CatalogController(new CatalogService(plansRepository));
+
+  // Montagem dos pagamentos: assinaturas (regra de acesso) e checkout.
+  const paymentGateway = options.paymentGateway ?? new StripePaymentGateway(env.STRIPE_SECRET_KEY);
+  const subscriptionsService = new SubscriptionsService(new PrismaSubscriptionsRepository(prisma));
+  const checkoutService = new CheckoutService(plansRepository, usersRepository, subscriptionsService, paymentGateway, {
+    appUrl: env.APP_URL,
+  });
+  const paymentsController = new PaymentsController(checkoutService);
 
   // Rotas públicas.
   app.use("/health", healthRoutes);
   app.use("/auth", createAuthRoutes(usersController, rateLimits));
   app.use("/plans", createCatalogRoutes(catalogController));
+  app.use("/checkout", createCheckoutReturnRoutes(paymentsController));
 
   // Rotas protegidas: cada router aplica o requireAuth em todas as suas rotas.
   app.use("/users", createUsersRoutes(usersController, requireAuth));
+  app.use("/payments", createPaymentsRoutes(paymentsController, requireAuth));
 
   app.use(errorHandler);
 
