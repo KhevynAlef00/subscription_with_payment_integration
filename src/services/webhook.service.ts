@@ -2,6 +2,7 @@ import type { Prisma } from "../generated/prisma/client.js";
 import type { PlansRepository } from "../repositories/catalog.repository.js";
 import type { StripeEventsRepository } from "../repositories/stripe-events.repository.js";
 import type { RunInTransaction } from "../repositories/transaction.js";
+import type { UsersRepository } from "../repositories/users.repository.js";
 import { AppError } from "../shared/errors/app-error.js";
 import type { PaymentGateway } from "../shared/payments/payment-gateway.js";
 import { extractSubscriptionId, HANDLED_EVENT_TYPES } from "../shared/payments/stripe-mappers.js";
@@ -18,6 +19,7 @@ export type WebhookServiceDependencies = {
   verifier: StripeWebhookVerifier;
   stripeEventsRepository: StripeEventsRepository;
   plansRepository: PlansRepository;
+  usersRepository: UsersRepository;
   paymentGateway: PaymentGateway;
   runInTransaction: RunInTransaction;
 };
@@ -90,14 +92,11 @@ export class WebhookService {
     //    da transação, para não deixar o banco travado esperando a rede.
     const snapshot = await paymentGateway.retrieveSubscription(subscriptionId);
 
-    if (!snapshot.userId) {
-      throw new Error(`A assinatura ${snapshot.id} não tem usuário`);
-    }
+    const userId = await this.findUserIdOf(snapshot);
     const plan = await plansRepository.findByStripePriceId(snapshot.priceId);
     if (!plan) {
       throw new Error(`A assinatura ${snapshot.id} usa o preço ${snapshot.priceId}, que não é de nenhum plano`);
     }
-    const userId = snapshot.userId;
 
     // 4. Numa transação: marca o evento como processado E grava o retrato.
     //    Ou as duas coisas acontecem, ou nenhuma.
@@ -121,5 +120,22 @@ export class WebhookService {
       });
       return "processado";
     });
+  }
+
+  // De quem é a assinatura? (AC-027)
+  // 1º: o userId que o NOSSO checkout grava nos metadados da assinatura. Ele
+  //     vem junto com a assinatura, então funciona mesmo que o aviso da
+  //     assinatura chegue antes do checkout.session.completed.
+  // 2º: o cliente do Stripe (cus_...) que o checkout gravou no usuário.
+  private async findUserIdOf(snapshot: { id: string; userId: string | null; customerId: string }) {
+    if (snapshot.userId) {
+      return snapshot.userId;
+    }
+
+    const user = await this.dependencies.usersRepository.findByStripeCustomerId(snapshot.customerId);
+    if (!user) {
+      throw new Error(`A assinatura ${snapshot.id} não tem usuário`);
+    }
+    return user.id;
   }
 }

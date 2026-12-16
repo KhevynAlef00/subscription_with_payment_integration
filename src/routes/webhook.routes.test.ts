@@ -196,3 +196,49 @@ test("um checkout de pagamento avulso (evento real) é aceito e ignorado, sem co
   assert.equal(paymentGateway.calls.retrieveSubscription.length, 0);
   assert.equal(await prisma.subscription.count(), 0);
 });
+
+test("@spec:AC-026 aviso atrasado não reativa uma assinatura cancelada", async () => {
+  const { user } = await createCustomerAndPlan();
+  // No Stripe, a assinatura já está cancelada.
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id, status: "canceled" }));
+
+  const deleted = await sendStripeEvent(subscriptionEvent("customer.subscription.deleted", "sub_test_1", { status: "canceled" }));
+  // Um aviso antigo, que diz "active" no conteúdo, chega por último.
+  const lateUpdated = await sendStripeEvent(
+    subscriptionEvent("customer.subscription.updated", "sub_test_1", { status: "active" }),
+  );
+
+  assert.equal(deleted.status, 200);
+  assert.equal(lateUpdated.status, 200);
+  const subscription = await prisma.subscription.findUniqueOrThrow({ where: { stripeSubscriptionId: "sub_test_1" } });
+  assert.equal(subscription.status, "canceled"); // vale o que o Stripe diz agora, não o conteúdo do aviso
+  assert.equal(await userHasAccess(user.id), false);
+});
+
+test("@spec:AC-027 aviso de assinatura que chega antes do checkout é ligado ao cliente certo", async () => {
+  const { user } = await createCustomerAndPlan();
+  await prisma.user.create({ data: { name: "Outra pessoa", email: "outra@exemplo.com", passwordHash: "hash-qualquer" } });
+  // O nosso checkout grava o userId nos metadados da assinatura.
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: user.id }));
+
+  const created = await sendStripeEvent(subscriptionEvent("customer.subscription.created", "sub_test_1"));
+  const checkout = await sendStripeEvent(checkoutSessionCompleted("sub_test_1"));
+
+  assert.equal(created.status, 200);
+  assert.equal(checkout.status, 200);
+  const subscriptions = await prisma.subscription.findMany();
+  assert.equal(subscriptions.length, 1); // o checkout que chegou depois não criou uma segunda
+  assert.equal(subscriptions[0]?.userId, user.id);
+});
+
+test("sem userId nos metadados, o usuário é encontrado pelo cliente do Stripe", async () => {
+  const { user } = await createCustomerAndPlan();
+  await prisma.user.update({ where: { id: user.id }, data: { stripeCustomerId: "cus_test_1" } });
+  paymentGateway.setSubscription(buildSubscriptionSnapshot({ id: "sub_test_1", userId: null, customerId: "cus_test_1" }));
+
+  const response = await sendStripeEvent(subscriptionEvent("customer.subscription.created", "sub_test_1"));
+
+  assert.equal(response.status, 200);
+  const subscription = await prisma.subscription.findUniqueOrThrow({ where: { stripeSubscriptionId: "sub_test_1" } });
+  assert.equal(subscription.userId, user.id);
+});

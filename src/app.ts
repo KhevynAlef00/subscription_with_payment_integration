@@ -72,6 +72,7 @@ export function createApp(options: CreateAppOptions = {}) {
       verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
       stripeEventsRepository: new PrismaStripeEventsRepository(prisma),
       plansRepository,
+      usersRepository,
       paymentGateway,
       runInTransaction: createRunInTransaction(prisma),
     }),

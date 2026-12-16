@@ -77,10 +77,10 @@
 - Notas: TDD-003 etapa 6 e §5.6. `processStripeEvent(eventId)`: tabela `stripe_events` como caixa de entrada, `UPDATE` condicional dentro da transação (resolve o duplicado em paralelo) e *upsert* que grava o estado, sem somar. Depende da T-015. Commit: `feat(payments): processamento idempotente de eventos`.
 - Esforço: alto
 
-## T-017 — Estado sempre buscado no Stripe (eventos fora de ordem) [pendente]
+## T-017 — Estado sempre buscado no Stripe (eventos fora de ordem) [em-andamento]
 
 - Refs: AC-026, AC-027
-- Arquivos: src/services/webhook.service.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts
+- Arquivos: src/services/webhook.service.ts, src/routes/webhook.routes.test.ts, src/services/subscriptions.service.ts, src/app.ts
 - Notas: TDD-003 etapa 7 e §5.6 (O2). O conteúdo do evento nunca vira estado: vale o `retrieveSubscription` de agora. O usuário vem de `metadata.userId` ou do `stripeCustomerId`. Depende da T-016. Commit: `feat(subscriptions): estado sincronizado com o Stripe`.
 
 <!-- ====== ETAPA 3 — Acesso, cancelamento e falhas ====== -->
