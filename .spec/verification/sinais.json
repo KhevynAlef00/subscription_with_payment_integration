@@ -689,19 +689,28 @@
       "codigo": "REVISAO_IMPACTO_PENDENTE",
       "feature": "pagamentos",
       "ref": ".spec/features/pagamentos/governance.json",
-      "ocorrencias": 2,
+      "ocorrencias": 5,
       "primeiraVez": "2026-12-16T17:21:12.686Z",
-      "ultimaVez": "2026-12-16T19:29:58.654Z",
-      "gitRev": "879006c"
+      "ultimaVez": "2026-12-16T22:35:32.686Z",
+      "gitRev": "77bd595"
     },
     "DECISAO_CLIENTE_PENDENTE::pagamentos::.spec/features/pagamentos/governance.json": {
       "codigo": "DECISAO_CLIENTE_PENDENTE",
       "feature": "pagamentos",
       "ref": ".spec/features/pagamentos/governance.json",
-      "ocorrencias": 2,
+      "ocorrencias": 5,
       "primeiraVez": "2026-12-16T17:21:12.687Z",
-      "ultimaVez": "2026-12-16T19:29:58.654Z",
-      "gitRev": "879006c"
+      "ultimaVez": "2026-12-16T22:35:32.688Z",
+      "gitRev": "77bd595"
+    },
+    "ASM_ABERTA::pagamentos::ASM-006": {
+      "codigo": "ASM_ABERTA",
+      "feature": "pagamentos",
+      "ref": "ASM-006",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-16T22:35:29.169Z",
+      "ultimaVez": "2026-12-16T22:35:32.688Z",
+      "gitRev": "77bd595"
     }
   }
 }

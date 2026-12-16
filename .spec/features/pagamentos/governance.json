@@ -32,11 +32,21 @@
       "ownFingerprint": "11bc841a80ca85e3d3afae6a9d2199ec853b2ce1b02e515a6c6b37c9b91963da",
       "conflictFingerprint": "3305e6a3dabeb2fce3a65d70beaaf9ecd329bc83c878e68a8ef8f23f5fc764a1",
       "answeredAt": "2026-12-16T19:35:42.398Z"
+    },
+    {
+      "conflictId": "impacto:cadastro-login",
+      "choice": "prosseguir",
+      "answer": "Prosseguir (Recomendado)",
+      "source": "AskUserQuestion no Claude Code (VS Code), 2026-12-16, resposta de Khevyn Alef no fechamento da etapa 3 de pagamentos (spec auditada, T-021 fechada, merge na main)",
+      "fingerprint": "865f8b2ce2e488fe7313d2bfff491443c7e0491d414ab7a3a8115758c9c30e00",
+      "ownFingerprint": "b1cf5c8c613e34581ec7a76635dce369c96202bbb8c7b40bbd3b4ec484765051",
+      "conflictFingerprint": "3305e6a3dabeb2fce3a65d70beaaf9ecd329bc83c878e68a8ef8f23f5fc764a1",
+      "answeredAt": "2026-12-16T22:36:52.620Z"
     }
   ],
   "clientRequest": "",
   "review": {
-    "summary": "Revisão da etapa 3 (T-018 a T-021, commits c95dbe3..879006c + README). Impacto no domínio cadastro-login, todo aditivo: src/app.ts ganhou as rotas /subscriptions e /spreadsheets (ambas com o requireAuth existente, sem alterá-lo), passou o paymentGateway ao SubscriptionsService e exportou createWebhookService (a mesma montagem que já existia, agora reutilizada pelo scripts/reprocess-events.ts); /auth e /users não mudaram. package.json ganhou os scripts db:seed e events:reprocess, sem mexer em test/pretest. README.md ganhou a seção 'Pagamentos e assinaturas', linhas novas nas tabelas e limitações novas; o texto de Cadastro e login não mudou. users.repository.ts, server.ts, env.ts, prisma.ts, schema.prisma, migrations e .env.test não mudaram. Sem contradição com TDD-002/RFC-002, TDD-003/RFC-003 nem com a constituição. Testes do cadastro-login continuam passando (suíte completa 111/111).",
+    "summary": "Revisão da etapa 3 (T-018 a T-021, commits c95dbe3..879006c + README). Impacto no domínio cadastro-login, todo aditivo: src/app.ts ganhou as rotas /subscriptions e /spreadsheets (ambas com o requireAuth existente, sem alterá-lo), passou o paymentGateway ao SubscriptionsService e exportou createWebhookService (a mesma montagem que já existia, agora reutilizada pelo scripts/reprocess-events.ts); /auth e /users não mudaram. package.json ganhou os scripts db:seed e events:reprocess, sem mexer em test/pretest. README.md ganhou a seção 'Pagamentos e assinaturas', linhas novas nas tabelas e limitações novas; o texto de Cadastro e login não mudou. users.repository.ts, server.ts, env.ts, prisma.ts, schema.prisma, migrations e .env.test não mudaram. Sem contradição com TDD-002/RFC-002, TDD-003/RFC-003 nem com a constituição. Testes do cadastro-login continuam passando (suíte completa 111/111). Atualização (fechamento): depois da decisão anterior, só mudaram o status da spec (em-implementacao → auditada) e as notas/status da T-021 em tasks.md; nenhum código mudou. ASM-006 confirmada por Khevyn Alef.",
     "reviewer": "Claude Code (VS Code), sessão de 2026-12-16, fechamento da etapa 3 de pagamentos",
     "conflicts": [
       {
@@ -60,9 +70,9 @@
         "rule": ".spec/features/cadastro-login/spec.md"
       }
     ],
-    "fingerprint": "dcc183074e978d96865a67c2678d59576117c4a63c409bd6932b48e6ad22478f",
-    "ownFingerprint": "11bc841a80ca85e3d3afae6a9d2199ec853b2ce1b02e515a6c6b37c9b91963da",
-    "reviewedAt": "2026-12-16T19:30:22.955Z",
+    "fingerprint": "865f8b2ce2e488fe7313d2bfff491443c7e0491d414ab7a3a8115758c9c30e00",
+    "ownFingerprint": "b1cf5c8c613e34581ec7a76635dce369c96202bbb8c7b40bbd3b4ec484765051",
+    "reviewedAt": "2026-12-16T22:36:52.493Z",
     "documents": [
       ".spec/features/cadastro-login/spec.md",
       ".spec/features/cadastro-login/tasks.md",

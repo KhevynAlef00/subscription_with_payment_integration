@@ -1,7 +1,7 @@
 {
   "feature": "pagamentos",
-  "timestamp": "2026-12-16T19:35:59.188Z",
-  "gitRev": "879006c",
+  "timestamp": "2026-12-16T22:37:01.634Z",
+  "gitRev": "77bd595",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,

@@ -1,7 +1,7 @@
 # Spec: Pagamentos
 
 > feature: pagamentos
-> status: em-implementacao
+> status: auditada
 
 <!--
   Como ler este arquivo (o formato é verificado por `onp-spec audit`):
@@ -245,7 +245,7 @@ TDD-003 §4, "Não objetivos":
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
 | ASM-005 | Dois planos em BRL com valores fictícios: mensal de R$ 29,90 e anual de R$ 299,00, criados pelo `stripe:seed` | confirmada | Khevyn Alef, 2026-12-15, nesta conversa: "R$ 29,90/mês e R$ 299,00/ano" |
-| ASM-006 | As planilhas de exemplo são 1 ou 2 arquivos `.xlsx` simples, feitos só para a demonstração | aberta | TDD-003 §18 nº 4 |
+| ASM-006 | As planilhas de exemplo são 1 ou 2 arquivos `.xlsx` simples, feitos só para a demonstração | confirmada | Khevyn Alef, 2026-12-16, nesta conversa: "Confirmo" (duas planilhas: alimentação e treinos, em `assets/spreadsheets`) |
 | ASM-007 | `past_due` (pagamento atrasado) não dá acesso, sem período de graça | confirmada | Khevyn Alef, 2026-12-13 (RFC-003; TDD-003 §18 nº 1) |
 | ASM-008 | O webhook é processado na própria requisição, sem fila | confirmada | Khevyn Alef, 2026-12-13 (RFC-003, W1; TDD-003 §18 nº 2) |
 | ASM-009 | `GET /plans` é público e mostra só os planos com `active = true` | confirmada | Khevyn Alef, 2026-12-15, nesta conversa: "Sim, público e só os ativos" |
