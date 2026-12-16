@@ -1,9 +1,9 @@
-import type { User } from "../../generated/prisma/client.js";
-import type { PasswordHasher } from "../../shared/auth/password-hasher.js";
-import type { SessionService } from "../../shared/auth/session.service.js";
-import { AppError } from "../../shared/errors/app-error.js";
-import type { UsersRepository } from "./users.repository.js";
-import type { LoginInput, RegisterInput } from "./users.schema.js";
+import type { User } from "../generated/prisma/client.js";
+import type { PasswordHasher } from "../shared/auth/password-hasher.js";
+import type { SessionService } from "../shared/auth/session.service.js";
+import { AppError } from "../shared/errors/app-error.js";
+import type { UsersRepository } from "../repositories/users.repository.js";
+import type { LoginInput, RegisterInput } from "../schemas/users.schema.js";
 
 // Service de usuários (o "S" de Service no CMSR): as regras de negócio.
 // Não conhece Express (req/res) nem Prisma: recebe tudo pelo construtor.

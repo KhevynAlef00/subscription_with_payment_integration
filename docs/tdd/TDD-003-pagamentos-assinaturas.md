@@ -94,26 +94,27 @@ src/
     stripe-gateway.ts         # implementação real com o SDK `stripe` (única que importa o SDK, além do verificador)
     stripe-webhook-verifier.ts# constructEvent(rawBody, signature) com STRIPE_WEBHOOK_SECRET
     stripe-mappers.ts         # funções puras: objeto Stripe → SubscriptionSnapshot; evento → subscriptionId
-  modules/catalog/            # plans: GET /plans (público)
-  modules/payments/
+  routes/
+    catalog.routes.ts         # GET /plans (público)
     payments.routes.ts        # POST /payments/checkout-session (auth), GET /checkout/success|cancel
-    checkout.service.ts       # regras do checkout
     webhook.routes.ts         # POST /webhooks/stripe (express.raw, registrado ANTES do express.json)
-    webhook.service.ts        # receive(rawBody, signature) e processStripeEvent(eventId)
-    stripe-events.repository.ts
-  modules/subscriptions/
     subscriptions.routes.ts   # GET /subscriptions/me, POST /subscriptions/me/cancel (auth)
+    downloads.routes.ts       # GET /spreadsheets, GET /spreadsheets/:id/download (auth)
+  services/
+    checkout.service.ts       # regras do checkout
+    webhook.service.ts        # receive(rawBody, signature) e processStripeEvent(eventId)
     subscriptions.service.ts  # hasAccess, getMine, cancelMine, syncFromSnapshot
-    subscriptions.repository.ts
     access-policy.ts          # hasAccess(subscription) puro
-  modules/downloads/          # GET /spreadsheets, GET /spreadsheets/:id/download (auth)
+  repositories/
+    stripe-events.repository.ts
+    subscriptions.repository.ts
 scripts/
   stripe-seed.ts              # cria produto e preços no Stripe (modo de teste) e grava em plans
   reprocess-events.ts         # reprocessa eventos FAILED/RECEIVED antigos
 assets/spreadsheets/          # 1 ou 2 planilhas de exemplo (.xlsx) para a demonstração
 ```
 
-**Estilo CMSR:** a árvore acima mostra as peças principais. Cada módulo segue o estilo CMSR definido no [TDD-002 §5.1](TDD-002-cadastro-login.md#51-componentes): além de rotas, service e repository, tem um `<modulo>.controller.ts` e, quando recebe dados, um `<modulo>.schema.ts` com a validação Zod (ex.: `planId` do checkout). Os nomes finais de cada arquivo ficam na spec de cada parte.
+**Estilo CMSR:** a árvore acima mostra as peças principais. Cada assunto segue o estilo CMSR definido no [TDD-002 §5.1](TDD-002-cadastro-login.md#51-componentes), com pastas por camada: além de rotas, service e repository, tem um `controllers/<assunto>.controller.ts` e, quando recebe dados, um `schemas/<assunto>.schema.ts` com a validação Zod (ex.: `planId` do checkout). Os nomes finais de cada arquivo ficam na spec de cada parte.
 
 **Interface do gateway** (o que o domínio conhece; o SDK fica escondido):
 
@@ -404,12 +405,12 @@ Pré-requisito: o TDD-002 concluído (`requireAuth`, `createApp(deps)` e a infra
 | Arquivo | Tipo | Critérios |
 |---|---|---|
 | `src/shared/payments/stripe-mappers.test.ts` | Unitário | Mapeamento de *fixtures* reais → `SubscriptionSnapshot`; `extractSubscriptionId` por tipo |
-| `src/modules/subscriptions/access-policy.test.ts` | Unitário | `hasAccess` para cada status (tabela) |
+| `src/services/access-policy.test.ts` | Unitário | `hasAccess` para cada status (tabela) |
 | `src/shared/config/env.test.ts` | Unitário | AC-ENV-01 |
-| `src/modules/payments/checkout.routes.test.ts` | Integração | AC-PAY-01 a 05 |
-| `src/modules/payments/webhook.routes.test.ts` | Integração | AC-WH-01 a 11 |
-| `src/modules/subscriptions/subscriptions.routes.test.ts` | Integração | AC-SUB-01, 02 |
-| `src/modules/downloads/downloads.routes.test.ts` | Integração | AC-DL-01 |
+| `src/routes/checkout.routes.test.ts` | Integração | AC-PAY-01 a 05 |
+| `src/routes/webhook.routes.test.ts` | Integração | AC-WH-01 a 11 |
+| `src/routes/subscriptions.routes.test.ts` | Integração | AC-SUB-01, 02 |
+| `src/routes/downloads.routes.test.ts` | Integração | AC-DL-01 |
 | `scripts/reprocess-events.test.ts` | Integração | Segunda parte de AC-WH-10 |
 
 ### 9.3 Roteiro dos casos difíceis (nomes dos testes = documentação)

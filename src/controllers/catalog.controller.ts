@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { CatalogService } from "./catalog.service.js";
+import type { CatalogService } from "../services/catalog.service.js";
 
 // Controller do catálogo (o "C" do CMSR): cuida só do HTTP.
 // Não tem schema: GET /plans não recebe dados do cliente.

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "large": false,
+  "domains": [],
+  "decisions": [
+    {
+      "conflictId": "impacto:cadastro-login",
+      "choice": "prosseguir",
+      "answer": "Prosseguir (Recomendado)",
+      "source": "AskUserQuestion no Claude Code (VS Code), 2026-12-16, resposta de Khevyn Alef sobre o impacto da etapa 2 de pagamentos",
+      "fingerprint": "060a699100892f262759d2c122fb94e7b709f2bd8ba00933e73cae6122d7f892",
+      "ownFingerprint": "5f76b536c3cd115ec0a870ae568ccce75a2353de345c72cb5ec7132079ee60a5",
+      "conflictFingerprint": "5a668c8ed3deca8246ee803618f04a6469619925c17316413279f2c3d4ef29f8",
+      "answeredAt": "2026-12-16T17:15:00.466Z"
+    },
+    {
+      "conflictId": "impacto:cadastro-login",
+      "choice": "prosseguir",
+      "answer": "Manter (Recomendado)",
+      "source": "AskUserQuestion no Claude Code (VS Code), 2026-12-16, resposta de Khevyn Alef sobre o tipo DatabaseClient em src/shared/database/prisma.ts (fechamento da etapa 2)",
+      "fingerprint": "cc6e5b1409fec0bee9d8482f1811c1c5ee905cce1fff74ebd223cb342d4dc2b6",
+      "ownFingerprint": "c3a88baa2c57c4f729bfceb3d5393ac3f1e508d2b32a839940dfde830697e1cf",
+      "conflictFingerprint": "3305e6a3dabeb2fce3a65d70beaaf9ecd329bc83c878e68a8ef8f23f5fc764a1",
+      "answeredAt": "2026-12-16T17:37:32.046Z"
+    }
+  ],
+  "clientRequest": "",
+  "review": {
+    "summary": "Revisão após a implementação da etapa 2 (T-014 a T-017, commits 44fb555..25a996b). Impacto real no domínio cadastro-login, todo aditivo: users.repository.ts ganhou findByStripeCustomerId e saveStripeCustomerId; app.ts ganhou a opção paymentGateway, as rotas /payments, /checkout e /webhooks/stripe (esta com express.raw antes do express.json), sem mudar /auth nem /users; server.ts não mudou. Novo em relação à revisão anterior: src/shared/database/prisma.ts ganhou só o tipo exportado DatabaseClient (PrismaClient | Prisma.TransactionClient), usado pelos repositories de assinaturas e de eventos dentro da transação; o cliente prisma exportado continua igual. Testes do cadastro-login: verify 12/12 PASS. Sem contradição com TDD-002/RFC-002 nem com a constituição.",
+    "reviewer": "Claude Code (VS Code), sessão de 2026-12-16, fechamento da etapa 2 de pagamentos",
+    "conflicts": [
+      {
+        "id": "impacto:cadastro-login",
+        "automatic": true,
+        "feature": "cadastro-login",
+        "summary": "A mudança interfere no domínio da feature cadastro-login.",
+        "files": [
+          ".env.test",
+          "README.md",
+          "package.json",
+          "prisma/migrations/",
+          "prisma/schema.prisma",
+          "src/app.ts",
+          "src/repositories/users.repository.ts",
+          "src/server.ts",
+          "src/shared/config/env.ts",
+          "src/shared/database/prisma.ts"
+        ],
+        "domains": [],
+        "rule": ".spec/features/cadastro-login/spec.md"
+      }
+    ],
+    "fingerprint": "cc6e5b1409fec0bee9d8482f1811c1c5ee905cce1fff74ebd223cb342d4dc2b6",
+    "ownFingerprint": "c3a88baa2c57c4f729bfceb3d5393ac3f1e508d2b32a839940dfde830697e1cf",
+    "reviewedAt": "2026-12-16T17:21:38.245Z",
+    "documents": [
+      ".spec/features/cadastro-login/spec.md",
+      ".spec/features/cadastro-login/tasks.md",
+      ".spec/features/pagamentos/spec.md",
+      ".spec/features/pagamentos/tasks.md",
+      ".spec/constituicao.md",
+      "onpspec.config.json"
+    ]
+  }
+}

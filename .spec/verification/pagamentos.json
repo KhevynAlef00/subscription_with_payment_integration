@@ -1,11 +1,11 @@
 {
   "feature": "pagamentos",
-  "timestamp": "2026-12-15T22:39:51.037Z",
-  "gitRev": "6e930b9",
+  "timestamp": "2026-12-16T17:21:07.130Z",
+  "gitRev": "25a996b",
   "command": "npm test --silent",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 65,
+  "testsParsed": 93,
   "results": {
     "AC-013": {
       "status": "pass",
@@ -15,6 +15,71 @@
     "AC-014": {
       "status": "pass",
       "testName": "@spec:AC-014 a lista de planos mostra só os ativos, sem precisar de login",
+      "method": "tap"
+    },
+    "AC-015": {
+      "status": "pass",
+      "testName": "@spec:AC-015 o cliente logado recebe o link da página de pagamento do Stripe",
+      "method": "tap"
+    },
+    "AC-016": {
+      "status": "pass",
+      "testName": "@spec:AC-016 plano desativado, plano inexistente e falta de login são recusados",
+      "method": "tap"
+    },
+    "AC-017": {
+      "status": "pass",
+      "testName": "@spec:AC-017 quem já tem uma assinatura ativa não paga de novo",
+      "method": "tap"
+    },
+    "AC-018": {
+      "status": "pass",
+      "testName": "@spec:AC-018 o cliente é cadastrado no Stripe uma única vez",
+      "method": "tap"
+    },
+    "AC-019": {
+      "status": "pass",
+      "testName": "@spec:AC-019 voltar à página de sucesso não libera o acesso sozinho",
+      "method": "tap"
+    },
+    "AC-020": {
+      "status": "pass",
+      "testName": "@spec:AC-020 aviso sem assinatura ou com assinatura inválida é rejeitado e nada é gravado",
+      "method": "tap"
+    },
+    "AC-021": {
+      "status": "pass",
+      "testName": "@spec:AC-021 tipo de evento não tratado é aceito e fica gravado como IGNORED",
+      "method": "tap"
+    },
+    "AC-022": {
+      "status": "pass",
+      "testName": "@spec:AC-022 pagamento aprovado grava a assinatura e libera o acesso",
+      "method": "tap"
+    },
+    "AC-023": {
+      "status": "pass",
+      "testName": "@spec:AC-023 aviso repetido, um depois do outro, gera um único efeito",
+      "method": "tap"
+    },
+    "AC-024": {
+      "status": "pass",
+      "testName": "@spec:AC-024 aviso repetido ao mesmo tempo também gera um único efeito",
+      "method": "tap"
+    },
+    "AC-025": {
+      "status": "pass",
+      "testName": "@spec:AC-025 dois avisos da mesma renovação não estendem o período duas vezes",
+      "method": "tap"
+    },
+    "AC-026": {
+      "status": "pass",
+      "testName": "@spec:AC-026 aviso atrasado não reativa uma assinatura cancelada",
+      "method": "tap"
+    },
+    "AC-027": {
+      "status": "pass",
+      "testName": "@spec:AC-027 aviso de assinatura que chega antes do checkout é ligado ao cliente certo",
       "method": "tap"
     }
   },

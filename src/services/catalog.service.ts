@@ -1,4 +1,4 @@
-import type { PlansRepository } from "./catalog.repository.js";
+import type { PlansRepository } from "../repositories/catalog.repository.js";
 
 // O que o cliente vê de um plano. O stripePriceId fica de fora: o cliente
 // escolhe o plano pelo nosso id, e o preço no Stripe é resolvido no servidor

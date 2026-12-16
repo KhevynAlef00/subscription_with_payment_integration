@@ -1,14 +1,24 @@
 import cookieParser from "cookie-parser";
 import express from "express";
-import { CatalogController } from "./modules/catalog/catalog.controller.js";
-import { PrismaPlansRepository } from "./modules/catalog/catalog.repository.js";
-import { createCatalogRoutes } from "./modules/catalog/catalog.routes.js";
-import { CatalogService } from "./modules/catalog/catalog.service.js";
-import { healthRoutes } from "./modules/health/health.routes.js";
-import { UsersController } from "./modules/users/users.controller.js";
-import { PrismaUsersRepository } from "./modules/users/users.repository.js";
-import { createAuthRoutes, createUsersRoutes } from "./modules/users/users.routes.js";
-import { UsersService } from "./modules/users/users.service.js";
+import { CatalogController } from "./controllers/catalog.controller.js";
+import { PaymentsController } from "./controllers/payments.controller.js";
+import { WebhookController } from "./controllers/webhook.controller.js";
+import { PrismaStripeEventsRepository } from "./repositories/stripe-events.repository.js";
+import { createRunInTransaction } from "./repositories/transaction.js";
+import { createWebhookRoutes } from "./routes/webhook.routes.js";
+import { WebhookService } from "./services/webhook.service.js";
+import { PrismaSubscriptionsRepository } from "./repositories/subscriptions.repository.js";
+import { createCheckoutReturnRoutes, createPaymentsRoutes } from "./routes/payments.routes.js";
+import { CheckoutService } from "./services/checkout.service.js";
+import { SubscriptionsService } from "./services/subscriptions.service.js";
+import { PrismaPlansRepository } from "./repositories/catalog.repository.js";
+import { createCatalogRoutes } from "./routes/catalog.routes.js";
+import { CatalogService } from "./services/catalog.service.js";
+import { healthRoutes } from "./routes/health.routes.js";
+import { UsersController } from "./controllers/users.controller.js";
+import { PrismaUsersRepository } from "./repositories/users.repository.js";
+import { createAuthRoutes, createUsersRoutes } from "./routes/users.routes.js";
+import { UsersService } from "./services/users.service.js";
 import { passwordHasher } from "./shared/auth/password-hasher.js";
 import { createRateLimits } from "./shared/auth/rate-limit.js";
 import { createRequireAuth } from "./shared/auth/require-auth.js";
@@ -17,11 +27,17 @@ import { SessionService } from "./shared/auth/session.service.js";
 import { env } from "./shared/config/env.js";
 import { prisma } from "./shared/database/prisma.js";
 import { errorHandler } from "./shared/http/error-handler.js";
+import type { PaymentGateway } from "./shared/payments/payment-gateway.js";
+import { StripePaymentGateway } from "./shared/payments/stripe-gateway.js";
+import { createStripeWebhookVerifier } from "./shared/payments/stripe-webhook-verifier.js";
 
 // Opções para os testes ligarem ou desligarem peças da aplicação.
 export type CreateAppOptions = {
   // Limite de tentativas por IP. Padrão: ligado, menos nos testes (NODE_ENV=test).
   rateLimitEnabled?: boolean;
+  // Quem fala com o Stripe. Padrão: o Stripe de verdade (modo de teste).
+  // Os testes passam o FakePaymentGateway, que não usa a rede (TDD-003 §9.1).
+  paymentGateway?: PaymentGateway;
 };
 
 // createApp monta a aplicação e devolve o Express pronto, sem abrir a porta.
@@ -29,9 +45,6 @@ export type CreateAppOptions = {
 // e usam o supertest, sem precisar subir o servidor.
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
-
-  app.use(express.json());
-  app.use(cookieParser()); // lê os cookies da requisição e coloca em req.cookies
 
   // Peças de autenticação compartilhadas.
   const sessionService = new SessionService(new PrismaSessionsRepository(prisma));
@@ -44,15 +57,44 @@ export function createApp(options: CreateAppOptions = {}) {
   const usersController = new UsersController(usersService);
 
   // Montagem do módulo de catálogo (planos).
-  const catalogController = new CatalogController(new CatalogService(new PrismaPlansRepository(prisma)));
+  const plansRepository = new PrismaPlansRepository(prisma);
+  const catalogController = new CatalogController(new CatalogService(plansRepository));
+
+  // Montagem dos pagamentos: assinaturas (regra de acesso) e checkout.
+  const paymentGateway = options.paymentGateway ?? new StripePaymentGateway(env.STRIPE_SECRET_KEY);
+  const subscriptionsService = new SubscriptionsService(new PrismaSubscriptionsRepository(prisma));
+  const checkoutService = new CheckoutService(plansRepository, usersRepository, subscriptionsService, paymentGateway, {
+    appUrl: env.APP_URL,
+  });
+  const paymentsController = new PaymentsController(checkoutService);
+  const webhookController = new WebhookController(
+    new WebhookService({
+      verifier: createStripeWebhookVerifier(env.STRIPE_WEBHOOK_SECRET),
+      stripeEventsRepository: new PrismaStripeEventsRepository(prisma),
+      plansRepository,
+      usersRepository,
+      paymentGateway,
+      runInTransaction: createRunInTransaction(prisma),
+    }),
+  );
+
+  // O webhook vem ANTES do express.json(): ele precisa do corpo bruto para
+  // conferir a assinatura do Stripe (TDD-003 §5.5). Se o express.json() viesse
+  // antes, ele leria o corpo primeiro e a assinatura nunca conferiria.
+  app.use("/webhooks/stripe", createWebhookRoutes(webhookController));
+
+  app.use(express.json());
+  app.use(cookieParser()); // lê os cookies da requisição e coloca em req.cookies
 
   // Rotas públicas.
   app.use("/health", healthRoutes);
   app.use("/auth", createAuthRoutes(usersController, rateLimits));
   app.use("/plans", createCatalogRoutes(catalogController));
+  app.use("/checkout", createCheckoutReturnRoutes(paymentsController));
 
   // Rotas protegidas: cada router aplica o requireAuth em todas as suas rotas.
   app.use("/users", createUsersRoutes(usersController, requireAuth));
+  app.use("/payments", createPaymentsRoutes(paymentsController, requireAuth));
 
   app.use(errorHandler);
 

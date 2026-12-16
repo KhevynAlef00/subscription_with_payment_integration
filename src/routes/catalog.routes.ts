@@ -1,5 +1,5 @@
 import { Router } from "express";
-import type { CatalogController } from "./catalog.controller.js";
+import type { CatalogController } from "../controllers/catalog.controller.js";
 
 // Rotas públicas do catálogo: /plans. Não exigem login, para que o visitante
 // veja os planos antes de criar a conta (ASM-009).
