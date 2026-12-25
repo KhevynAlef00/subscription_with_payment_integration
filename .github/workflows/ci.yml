@@ -1,0 +1,44 @@
+# CI: a cada push na main e a cada pull request, o GitHub baixa o projeto
+# numa máquina limpa, checa os tipos e roda todos os testes (RFC-003, Parte 6).
+# Nenhum segredo é usado: os testes falam com um Stripe falso e usam os
+# valores falsos do .env.test.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# O robô só precisa ler o código.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # Baixa o código do repositório para a máquina do GitHub.
+      - uses: actions/checkout@v7
+
+      # Instala o Node 24 (o mesmo usado no desenvolvimento) e guarda os
+      # pacotes do npm entre uma execução e outra, para ficar mais rápido.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Instala exatamente as versões do package-lock.json.
+      # O postinstall também gera o Prisma Client.
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Checar os tipos
+        run: npm run typecheck
+
+      # O pretest sobe PostgreSQL e Redis com o docker-compose.yml (a máquina
+      # do GitHub já tem Docker), cria o banco de teste e aplica as migrations.
+      - name: Rodar os testes
+        run: npm test
