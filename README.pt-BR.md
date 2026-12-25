@@ -1,5 +1,7 @@
 # Assinatura de Planilhas: API
 
+[![CI](https://github.com/KhevynAlef00/subscription_with_payment_integration/actions/workflows/ci.yml/badge.svg)](https://github.com/KhevynAlef00/subscription_with_payment_integration/actions/workflows/ci.yml)
+
 [English](README.md) · **Português**
 
 Backend da plataforma de assinatura de planilhas Excel (alimentação, treinos e hábitos), com pagamento recorrente pelo Stripe (modo de teste).
@@ -302,4 +304,4 @@ npm test   # com o Docker aberto; o banco sobe sozinho
 - **A tabela `stripe_events` guarda o aviso inteiro**, que traz e-mail e nome do cliente. Em modo de teste é aceitável; em produção, precisaria de uma regra para apagar depois de um tempo.
 - **Os avisos do Stripe são processados na própria requisição** (decisão W1 da RFC-003): se o Stripe demorar a responder, o webhook também demora. A evolução prevista é uma fila com worker (W2); o processamento já está numa função separada, então a mudança é só em quem chama a função.
 - **Só o modo de teste do Stripe:** a aplicação se recusa a iniciar com uma chave que não comece com `sk_test_`. Não há dinheiro real nem nota fiscal.
-- **Ainda não existem:** troca de plano, período grátis, cupons, reembolso, portal do cliente e front-end (TDD-003 §4). O CI no GitHub Actions entra quando o repositório for publicado.
+- **Ainda não existem:** troca de plano, período grátis, cupons, reembolso, portal do cliente e front-end (TDD-003 §4).

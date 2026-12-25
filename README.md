@@ -1,5 +1,7 @@
 # Spreadsheet Subscriptions: API
 
+[![CI](https://github.com/KhevynAlef00/subscription_with_payment_integration/actions/workflows/ci.yml/badge.svg)](https://github.com/KhevynAlef00/subscription_with_payment_integration/actions/workflows/ci.yml)
+
 **English** · [Português](README.pt-BR.md)
 
 Backend for a subscription platform that sells Excel spreadsheets (meal plans, workouts and habits), with recurring payments through Stripe (test mode).
@@ -302,4 +304,4 @@ npm test   # with Docker running; the database starts on its own
 - **The `stripe_events` table stores the whole event**, which includes the customer's email and name. In test mode this is acceptable; in production it would need a rule to delete it after some time.
 - **Stripe events are processed inside the request** (decision W1 in RFC-003): if Stripe is slow to respond, the webhook is slow too. The planned evolution is a queue with a worker (W2); processing already lives in its own function, so the change is only in who calls it.
 - **Stripe test mode only:** the application refuses to start with a key that does not begin with `sk_test_`. There is no real money and no invoicing.
-- **Not built yet:** plan changes, free trials, coupons, refunds, a customer portal and a front end (TDD-003 §4). CI on GitHub Actions comes when the repository is published.
+- **Not built yet:** plan changes, free trials, coupons, refunds, a customer portal and a front end (TDD-003 §4).
