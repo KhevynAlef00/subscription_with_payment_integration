@@ -150,8 +150,10 @@ npm run stripe:seed                # cria os planos no Stripe e na tabela plans
 **2. Receber os avisos do Stripe** (num segundo terminal, deixe aberto)
 
 ```bash
-stripe listen --forward-to localhost:3333/webhooks/stripe
+stripe listen --all-snapshot --forward-to localhost:3333/webhooks/stripe
 ```
+
+O `--all-snapshot` pede todos os avisos clássicos do Stripe (os que trazem o objeto inteiro, como `customer.subscription.updated`). Na Stripe CLI 1.56, sem ele a ponte não encaminhava esses avisos para a API.
 
 Ele mostra um segredo `whsec_...`. Coloque esse valor em `STRIPE_WEBHOOK_SECRET` no `.env` e só depois suba a API (`npm run dev`, no primeiro terminal).
 
@@ -181,6 +183,8 @@ curl http://localhost:3333/spreadsheets/<id>/download -b cookies.txt -o planilha
 
 **5. Aviso repetido** (o Stripe às vezes manda o mesmo aviso duas vezes)
 
+Com o `stripe listen` ainda aberto (é ele que entrega o aviso reenviado à API):
+
 ```bash
 stripe events resend <evt_... que aparece no stripe listen>
 ```
@@ -194,7 +198,7 @@ curl -X POST http://localhost:3333/subscriptions/me/cancel -b cookies.txt   # 20
 curl http://localhost:3333/subscriptions/me -b cookies.txt                  # "cancelAtPeriodEnd": true e ainda "hasAccess": true
 ```
 
-O pedido só avisa o Stripe; o `cancelAtPeriodEnd` muda quando o aviso `customer.subscription.updated` chega. Para não esperar o fim do período, encerre a assinatura na hora com `stripe subscriptions cancel <sub_...>`: chega o `customer.subscription.deleted`, e o `/subscriptions/me` passa a mostrar `"hasAccess": false`.
+O pedido só avisa o Stripe; o `cancelAtPeriodEnd` muda quando o aviso `customer.subscription.updated` chega. Para não esperar o fim do período, encerre a assinatura na hora com `stripe subscriptions cancel <sub_...>`: chega o `customer.subscription.deleted`, e o `/subscriptions/me` passa a mostrar `"hasAccess": false`; o download volta a dar `403`.
 
 **Cartões de teste para os casos de erro**
 
@@ -228,6 +232,7 @@ npm test   # com o Docker aberto; o banco sobe sozinho
 
 ## Limitações conhecidas
 
+- **O download das planilhas é um placeholder.** Num produto real com mensalidade, liberar o download não faz sentido: o cliente pagaria um mês, baixaria tudo e cancelaria. Como o projeto é de estudo e o foco é a integração de pagamentos ([PRD-000](docs/prds/000-projeto-acompanhado-video-luidpadre.md)), o download foi mantido por ser o jeito mais simples de ter algo a proteger e de testar o ciclo de uma assinatura mensal: o cliente paga e usa durante o período; a Stripe renova a cobrança a cada mês; se a renovação falhar ou ele cancelar, as funções pagas são bloqueadas, e só voltam com um novo pagamento. No produto real, o cliente usaria as planilhas dentro do site, registrando treinos, dieta e hábitos, e o valor da assinatura estaria nesse uso contínuo e no histórico guardado. O login continuaria funcionando sem assinatura, para que ele possa ver a situação e renovar; só as funções pagas ficariam bloqueadas. A troca não mexe nos pagamentos: a regra de quem tem acesso fica num lugar só ([access-policy.ts](src/services/access-policy.ts)).
 - **O cadastro revela se um e-mail já existe** (resposta `409`). Sem envio de e-mail, não há como responder de forma genérica. Vai ser resolvido junto com a verificação de e-mail (TDD-002 §5.4).
 - **O limite de tentativas fica na memória do processo:** zera quando a API reinicia e não funciona com mais de uma instância. Com várias instâncias, o contador teria de ir para o Redis.
 - **Ainda não existem:** verificação de e-mail, "esqueci a senha", troca de senha, login com Google e 2FA (RFC-002).
