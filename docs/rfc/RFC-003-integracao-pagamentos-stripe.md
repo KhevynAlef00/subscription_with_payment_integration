@@ -11,7 +11,7 @@
 | **Due Date** | TBD (precisa estar decidida antes do TDD dos módulos `payments` e `subscriptions`) |
 | **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · **TDD: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md)** · seção "Referências" |
 | **Criado em** | 2026-12-13 |
-| **Última atualização** | 2026-12-13 |
+| **Última atualização** | 2026-12-25 |
 
 > **Requisitos de entrada:** esta RFC usa como requisitos a tabela de problemas reais (PRD-000 §2.2, citada no PRD como "2.3"), os cenários de negócio (§2.4) e os critérios de sucesso (§5). Cada decisão abaixo aponta qual desses itens ela atende.
 
@@ -321,7 +321,7 @@ Por que o `--import tsx`: o código importa com extensão `.js` (`import ... fro
 
 **CI (GitHub Actions)**, a cada push e pull request: `npm ci` → `typecheck` → `lint` → `prisma migrate deploy` num serviço Postgres → testes. Sem nenhum segredo do Stripe: os testes usam o *fake* e um segredo de webhook falso.
 
-**Ambiente local:** `docker compose up` (Postgres e Redis já existem) + `npm run db:setup` (migrações + *seed* dos planos) + `stripe listen --forward-to localhost:3333/webhooks/stripe`. O `.env.example` ganha `STRIPE_SECRET_KEY=sk_test_...` e `STRIPE_WEBHOOK_SECRET=whsec_...` só como exemplo, e o `env.ts` (Zod) recusa iniciar se a chave não começar com `sk_test_` (reforça a Premissa 1).
+**Ambiente local:** `docker compose up` (Postgres e Redis já existem) + `npm run db:setup` (migrações + *seed* dos planos; na implementação virou `npm run prisma:migrate` + `npm run db:seed` + `npm run stripe:seed`) + `stripe listen --forward-to localhost:3333/webhooks/stripe`. O `.env.example` ganha `STRIPE_SECRET_KEY=sk_test_...` e `STRIPE_WEBHOOK_SECRET=whsec_...` só como exemplo, e o `env.ts` (Zod) recusa iniciar se a chave não começar com `sk_test_` (reforça a Premissa 1).
 
 **Documentação da API:** OpenAPI gerado a partir dos schemas Zod que já validam as entradas, para não manter duas fontes. A biblioteca exata fica para o TDD.
 
@@ -361,13 +361,13 @@ Por que o `--import tsx`: o código importa com extensão `.js` (`import ... fro
 
 | Ação | Owner | Prazo | Status |
 |---|---|---|---|
-| 1. Fazer o primeiro commit **local** do repositório (Git, sem GitHub), e um commit por passo daqui em diante; publicar no GitHub fica para depois | Khevyn Alef | Imediato | NOT STARTED |
+| 1. Fazer o primeiro commit **local** do repositório (Git, sem GitHub), e um commit por passo daqui em diante; publicar no GitHub fica para depois | Khevyn Alef | Imediato | COMPLETE: primeiro commit em 2026-12-13 (`6e24e99`); um commit por passo desde então |
 | 2. Decidir o escopo mínimo da RFC-002 à luz do PRD-000 (Princípio 1) | Khevyn Alef | 2026-12-13 | COMPLETE: só e-mail e senha simples na v1 |
 | 3. Confirmar W1 (síncrono) ou W2 (worker) | Khevyn Alef | 2026-12-13 | COMPLETE: W1 |
 | 4. Decidir se `past_due` mantém o acesso (período de graça) ou não | Khevyn Alef | 2026-12-13 | COMPLETE: não mantém |
 | 5. Escolher a ferramenta de testes (Vitest ou `node --test`) e alinhar RFC-001 e `onpspec.config.json` | Khevyn Alef | 2026-12-13 | COMPLETE: `node --test` com `tsx` |
-| 6. Criar conta Stripe de teste, instalar a Stripe CLI e validar `stripe listen` + `stripe trigger checkout.session.completed` localmente | Khevyn Alef | Antes de implementar (etapa 1 do TDD-003) | NOT STARTED |
-| 7. Confirmar na documentação, na versão da API fixada, os campos de período e a política de reenvio no modo de teste (Premissa 5) | Khevyn Alef | Antes de implementar (etapa 1 do TDD-003) | NOT STARTED |
+| 6. Criar conta Stripe de teste, instalar a Stripe CLI e validar `stripe listen` + `stripe trigger checkout.session.completed` localmente | Khevyn Alef | Antes de implementar (etapa 1 do TDD-003) | COMPLETE: validado em 2026-12-15, com um evento real de cada tipo salvo em `test/fixtures/stripe/` (commit `e5adaf5`); demonstração completa com a Stripe CLI em 2026-12-25 |
+| 7. Confirmar na documentação, na versão da API fixada, os campos de período e a política de reenvio no modo de teste (Premissa 5) | Khevyn Alef | Antes de implementar (etapa 1 do TDD-003) | COMPLETE: com a API `2026-11-18.endive` fixada, o fim do período fica nos itens (`items.data[0].current_period_end`) e o vínculo da fatura em `invoice.parent.subscription_details.subscription` (spec de pagamentos, Q-001). A política de reenvio não foi confirmada na documentação; o `npm run events:reprocess` cobre o caso sem depender dela |
 | 8. Reunião de decisão e preenchimento da seção "Resultado" | Khevyn Alef | 2026-12-13 | COMPLETE |
 | 9. Escrever o TDD dos módulos `payments` e `subscriptions` (schema, rotas, `processStripeEvent`, matriz de testes) | Khevyn Alef | 2026-12-13 | COMPLETE: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) |
 | 10. Publicar o repositório no GitHub e configurar o CI (GitHub Actions). O CI só roda no GitHub, então depende dessa publicação; até lá, os testes rodam localmente com `npm test` | Khevyn Alef | Quando o repositório for para o GitHub | NOT STARTED |
@@ -402,7 +402,7 @@ Todas as escolhas tiveram a maior nota nos critérios, exceto W1, que empatou te
 **Follow-up:**
 - [x] Escolher a ferramenta de testes (Action Item 5)
 - [x] Criar o TDD de `payments` e `subscriptions`: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md)
-- [ ] Atualizar o README (como rodar, como testar, limitações conhecidas)
+- [x] Atualizar o README (como rodar, como testar, limitações conhecidas): [README](../../README.md) em inglês e [README.pt-BR](../../README.pt-BR.md)
 - [x] Atualizar a RFC-001 (follow-up "RFC de pagamento" → esta RFC; webhooks na requisição)
 - [ ] Revisar a decisão quando alguma premissa for invalidada
 

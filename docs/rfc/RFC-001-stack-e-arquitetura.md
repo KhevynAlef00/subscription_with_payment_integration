@@ -11,7 +11,7 @@
 | **Due Date** | 2026-12-08 |
 | **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · [TDD-002](../tdd/TDD-002-cadastro-login.md) · [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) · seção "Referências" |
 | **Criado em** | 2026-12-08 |
-| **Última atualização** | 2026-12-13 |
+| **Última atualização** | 2026-12-25 |
 
 > **Revisão de 2026-12-13 (leia antes):** a stack e a arquitetura continuam valendo. Duas decisões posteriores ajustam detalhes desta RFC: (1) a [RFC-003](RFC-003-integracao-pagamentos-stripe.md), Parte 2, decidiu processar os webhooks **na própria requisição** (W1), e não num worker; a fila BullMQ continua prevista para trabalho pesado de CPU (planilhas); (2) a RFC-003, Parte 6, trocou Vitest por `node --test` + `tsx`. Os trechos afetados estão marcados abaixo.
 
@@ -377,7 +377,7 @@ Serviços separados (auth, catálogo, assinatura, pagamento), cada um com seu ba
 | 2. ~~Mesmo PoC em Go com `excelize`~~ | n/a | n/a | CANCELADO: Go fora do escopo agora (ver "Resultado") |
 | 3. Teste de carga (k6 ou autocannon) da API de catálogo + checkout com a stack escolhida | Khevyn Alef | Só se o projeto for para produção | NOT STARTED |
 | 4. Reunião de decisão e preenchimento da seção "Resultado" | Khevyn Alef | 2026-12-08 | COMPLETE |
-| 5. Criar o esqueleto do projeto seguindo a arquitetura A1 (pastas, Prisma, fila, error handler, health check) | Khevyn Alef | 2026-12-08 | COMPLETE: lint e testes ainda pendentes |
+| 5. Criar o esqueleto do projeto seguindo a arquitetura A1 (pastas, Prisma, fila, error handler, health check) | Khevyn Alef | 2026-12-08 | COMPLETE: os testes ficaram prontos com o TDD-002; só o lint (ESLint) continua pendente |
 | 6. Abrir a RFC de provedor de pagamento e modelo de assinatura | Khevyn Alef | 2026-12-13 | COMPLETE: virou a [RFC-003](RFC-003-integracao-pagamentos-stripe.md) (Stripe, definido no PRD-000) |
 | 7. Escrever TDD de implementação após a aprovação | Khevyn Alef | 2026-12-13 | COMPLETE: o esqueleto já foi implementado; os TDDs foram escritos por módulo: [TDD-002](../tdd/TDD-002-cadastro-login.md) e [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) |
 
@@ -409,9 +409,9 @@ A S1 fez 99 pontos, contra 108 de Go e ASP.NET Core. A diferença está dentro d
 **Follow-up:**
 - [x] Criar o esqueleto do projeto (S1 + A1): `src/`, `prisma/`, `docker-compose.yml`, `README.md`
 - [x] Atualizar o README do projeto
-- [ ] Configurar lint (ESLint)
+- [ ] Configurar lint (ESLint), com um job de lint no CI (entra depois da publicação no GitHub)
 - [x] Escolher a ferramenta de testes: `node --test` + `tsx` (trocado de Vitest na RFC-003, Parte 6)
-- [ ] Infraestrutura de testes com banco de teste: [TDD-002](../tdd/TDD-002-cadastro-login.md), etapa 1
+- [x] Infraestrutura de testes com banco de teste: [TDD-002](../tdd/TDD-002-cadastro-login.md), etapa 1 (banco `assinatura_planilhas_test`, `cleanDatabase()` e migrations no `pretest`; 104 testes passando em 2026-12-25)
 - [x] Criar os TDDs de implementação: [TDD-002](../tdd/TDD-002-cadastro-login.md) (cadastro e login) e [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) (pagamentos e assinaturas)
 - [x] Abrir a RFC de provedor de pagamento e modelo de assinatura (RFC-003)
 - [ ] Revisar a decisão em 6 meses (2027-06) ou quando alguma premissa for invalidada

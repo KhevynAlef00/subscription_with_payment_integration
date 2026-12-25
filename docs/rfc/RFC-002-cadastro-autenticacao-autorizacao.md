@@ -11,7 +11,7 @@
 | **Due Date** | 2026-12-13 |
 | **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-002](../prds/002-fluxo-cadastro-cliente-v2.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · **TDD: [TDD-002](../tdd/TDD-002-cadastro-login.md)** · seção "Referências" |
 | **Criado em** | 2026-12-09 |
-| **Última atualização** | 2026-12-13 |
+| **Última atualização** | 2026-12-25 |
 
 > **Numeração:** a RFC-001 reservou o número 002 para "provedor de pagamento e modelo de assinatura". Esta RFC usa o 002 para acompanhar o PRD-002. A RFC de pagamento passa a ser a **RFC-003**.
 
@@ -391,7 +391,7 @@ O PRD-000 definiu que o valor do projeto está na integração de pagamento e no
 
 **Follow-up:**
 - [x] Criar o TDD do módulo `users`/`auth` com o escopo da v1: [TDD-002](../tdd/TDD-002-cadastro-login.md)
-- [ ] Listar no README as limitações desta v1 (sem verificação de e-mail, sem recuperação de senha, sem 2FA)
+- [x] Listar no README as limitações desta v1 (sem verificação de e-mail, sem recuperação de senha, sem 2FA): seção "Known limitations" do [README](../../README.md#known-limitations) ([versão em português](../../README.pt-BR.md#limitações-conhecidas))
 - [x] Atualizar a RFC-001 (RFC de pagamento = RFC-003)
 
 ---

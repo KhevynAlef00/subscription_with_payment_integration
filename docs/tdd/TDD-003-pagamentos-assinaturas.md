@@ -426,7 +426,7 @@ Pré-requisito: o TDD-002 concluído (`requireAuth`, `createApp(deps)` e a infra
 
 ### 9.4 Demonstração manual (README)
 
-`docker compose up -d` → `npm run db:setup` → `npm run stripe:seed` → `npm run dev` → `stripe listen --forward-to localhost:3333/webhooks/stripe` → cadastro e login → checkout com o cartão `4242 4242 4242 4242` → `GET /subscriptions/me` mostra `hasAccess: true` → `stripe events resend <evt_id>` mostra o duplicado sendo ignorado → cancelamento. Cartões de recusa: `4000 0000 0000 0002` (recusado no checkout) e `4000 0000 0000 0341` (falha na renovação).
+`docker compose up -d` → `npm run prisma:migrate` → `npm run db:seed` → `npm run stripe:seed` → `npm run dev` → `stripe listen --all-snapshot --forward-to localhost:3333/webhooks/stripe` → cadastro e login → checkout com o cartão `4242 4242 4242 4242` → `GET /subscriptions/me` mostra `hasAccess: true` → `stripe events resend <evt_id>` mostra o duplicado sendo ignorado → cancelamento. Cartões de recusa: `4000 0000 0000 0002` (recusado no checkout) e `4000 0000 0000 0341` (falha na renovação).
 
 ## 10. Operação e observabilidade
 
