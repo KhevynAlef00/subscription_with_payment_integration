@@ -5,3 +5,10 @@ dist
 .DS_Store
 *.backup
 cookies.txt
+
+# skills de terceiros instaladas localmente (não fazem parte do projeto)
+.agents/
+skills-lock.json
+.claude/skills/prisma-*
+.claude/skills/create-adr/
+.claude/skills/create-rfc/
