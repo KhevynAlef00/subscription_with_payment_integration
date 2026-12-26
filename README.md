@@ -8,7 +8,7 @@ Backend for a subscription platform that sells Excel spreadsheets (meal plans, w
 
 The point of this project is not the happy path of a payment. It is **staying correct when something goes wrong**: a forged webhook, a duplicated webhook, webhooks out of order, Stripe being down. Each of these cases has a decision written down in an RFC and an automated test that proves the behavior.
 
-**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · tests with `node --test` (104 tests)
+**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · tests with `node --test` (106 tests)
 
 Author: Khevyn Alef
 
@@ -93,6 +93,12 @@ cp .env.example .env        # if it does not exist yet
 npm run prisma:migrate      # creates the tables in the development database
 npm run dev                 # http://localhost:3333/health
 ```
+
+### API documentation
+
+With the API running, open **http://localhost:3333/docs**. It is a Swagger UI page with every route, its request body, its responses and its errors. "Try it out" sends real requests: log in with `POST /auth/login` on the page and the session cookie is used on the protected routes.
+
+The source is [docs/openapi.yaml](docs/openapi.yaml) (OpenAPI 3.1). The same document in JSON is at `/docs/openapi.json`, which Postman can import (*Import* → paste the URL).
 
 You only need **Docker running**. `npm run dev`, `npm test` and `npm run prisma:migrate` start PostgreSQL and Redis on their own (`npm run db:up`), wait until both are ready and regenerate the Prisma Client. If Docker is not running, the error is `Cannot connect to the Docker daemon`: start Docker and run the command again.
 

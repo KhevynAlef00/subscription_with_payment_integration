@@ -1,0 +1,852 @@
+openapi: 3.1.0
+
+info:
+  title: Spreadsheet Subscriptions API
+  version: 0.1.0
+  description: |
+    Backend for a subscription platform that sells Excel spreadsheets,
+    with recurring payments through Stripe (test mode).
+
+    **Authentication.** Log in with `POST /auth/login`. The API answers with a
+    session cookie named `sid` (HttpOnly, SameSite=Lax). Send that cookie on
+    every protected route. Without it, or with an expired session, the API
+    answers `401`.
+
+    **Who grants access.** Only the Stripe webhook (`POST /webhooks/stripe`)
+    creates or changes a subscription in the database. The checkout routes
+    only start a payment or show a message.
+
+    **Language of messages.** Error messages in responses are in Portuguese
+    (for example, `"Você precisa estar logado"`). Field names and status codes
+    are in English.
+  contact:
+    name: Khevyn Alef
+
+servers:
+  - url: http://localhost:3333
+    description: Local development (default PORT)
+
+# Every route needs the session cookie, unless it says `security: []`.
+security:
+  - sessionCookie: []
+
+tags:
+  - name: Health
+    description: Check that the API is running
+  - name: Auth
+    description: Create an account, log in and log out
+  - name: Users
+    description: The logged-in user
+  - name: Plans
+    description: Subscription plans for sale
+  - name: Payments
+    description: Start a payment on the Stripe page, and the pages Stripe sends the customer back to
+  - name: Subscriptions
+    description: The logged-in user's subscription
+  - name: Spreadsheets
+    description: List and download the spreadsheets
+  - name: Webhooks
+    description: Notifications sent by Stripe
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Check that the API is running
+      description: Does not touch the database. Useful to see if the server is up.
+      operationId: checkHealth
+      security: [] # public route: no session cookie needed
+      responses:
+        "200":
+          description: The API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+              example:
+                status: ok
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account
+      description: |
+        Creates a customer account. The email is trimmed and lowercased before
+        it is stored, so `" Ana@X.com "` and `"ana@x.com"` are the same account.
+        Fields that are not in the schema (such as `role`) are ignored: every
+        new account is a customer.
+
+        Does not log in: call `POST /auth/login` next.
+
+        Rate limit: 5 accounts per IP per hour.
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+            example:
+              name: Ana Souza
+              email: ana@example.com
+              password: uma senha longa
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/InvalidJson"
+        "409":
+          description: There is already an account with this email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: E-mail já cadastrado
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyAttempts"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      description: |
+        Checks the email and password and creates a session. The session token
+        goes in the `sid` cookie (`Set-Cookie` header), never in the body.
+
+        A wrong password and an email without an account get the same answer,
+        so nobody can find out which emails have an account.
+
+        Rate limit: 10 attempts per IP every 15 minutes.
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+            example:
+              email: ana@example.com
+              password: uma senha longa
+      responses:
+        "200":
+          description: Logged in
+          headers:
+            Set-Cookie:
+              description: The session cookie, `sid`. HttpOnly, SameSite=Lax, Secure in production.
+              schema:
+                type: string
+              example: sid=3f9c...; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/InvalidJson"
+        "401":
+          description: Wrong email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: E-mail ou senha inválidos
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyAttempts"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out
+      description: |
+        Deletes the session and clears the `sid` cookie. Logging out without
+        being logged in is not an error: the answer is `204` too.
+      operationId: logout
+      security: []
+      responses:
+        "204":
+          description: Logged out (or was not logged in)
+          headers:
+            Set-Cookie:
+              description: Clears the `sid` cookie.
+              schema:
+                type: string
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Get the logged-in user
+      operationId: getMe
+      responses:
+        "200":
+          description: The logged-in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: The session is valid, but the user no longer exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Usuário não encontrado
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /plans:
+    get:
+      tags: [Plans]
+      summary: List the plans for sale
+      description: Public route, so visitors can see the plans before creating an account. Only active plans are listed.
+      operationId: listPlans
+      security: []
+      responses:
+        "200":
+          description: The active plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+              example:
+                - id: 0b6a8f3e-5d2c-4e1a-9b7f-3c8d2e1f4a01
+                  name: Plano mensal
+                  interval: month
+                  amount: 2990
+                  currency: brl
+                - id: 0b6a8f3e-5d2c-4e1a-9b7f-3c8d2e1f4a02
+                  name: Plano anual
+                  interval: year
+                  amount: 29900
+                  currency: brl
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /payments/checkout-session:
+    post:
+      tags: [Payments]
+      summary: Start a payment
+      description: |
+        Creates a Stripe Checkout Session and returns the URL of the Stripe
+        payment page. Send the customer to that URL.
+
+        This route does **not** grant access. Access starts only when the
+        Stripe webhook confirms the payment.
+
+        The client sends only the plan ID. The Stripe price is looked up on the
+        server, never sent by the client.
+
+        Calling it again for the same plan within 10 minutes (a double click,
+        or a retry after a network error) returns the same payment page.
+      operationId: createCheckoutSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planId]
+              properties:
+                planId:
+                  type: string
+                  format: uuid
+                  description: The `id` of a plan from `GET /plans`.
+            example:
+              planId: 0b6a8f3e-5d2c-4e1a-9b7f-3c8d2e1f4a01
+      responses:
+        "201":
+          description: Payment page created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    description: The Stripe payment page.
+              example:
+                url: https://checkout.stripe.com/c/pay/cs_test_a1B2c3
+        "400":
+          $ref: "#/components/responses/InvalidJson"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: The plan does not exist or is not for sale
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Plano não encontrado
+        "409":
+          description: The user already has a subscription that gives access
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Você já tem uma assinatura ativa
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          description: Stripe failed or is down
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Não foi possível iniciar o pagamento
+
+  /checkout/success:
+    get:
+      tags: [Payments]
+      summary: Page Stripe sends the customer to after paying
+      description: |
+        Only shows a message. It does **not** grant access: anyone can open
+        this URL without paying. Access is granted by the Stripe webhook.
+      operationId: checkoutSuccess
+      security: []
+      parameters:
+        - name: session_id
+          in: query
+          required: false
+          description: The Checkout Session ID, added by Stripe. Not used by the API.
+          schema:
+            type: string
+          example: cs_test_a1B2c3
+      responses:
+        "200":
+          description: Message for the customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+              example:
+                message: Pagamento em processamento. O acesso é liberado quando o Stripe confirmar.
+
+  /checkout/cancel:
+    get:
+      tags: [Payments]
+      summary: Page Stripe sends the customer to after giving up on paying
+      operationId: checkoutCancel
+      security: []
+      responses:
+        "200":
+          description: Message for the customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+              example:
+                message: Pagamento cancelado.
+
+  /subscriptions/me:
+    get:
+      tags: [Subscriptions]
+      summary: Get the logged-in user's subscription
+      description: |
+        Returns the current subscription: the most recent one that gives
+        access, or, if none does, the most recent one. A user who never
+        subscribed gets `status: null`.
+
+        Only `active` and `trialing` give access. A subscription that is
+        `active` with `cancelAtPeriodEnd: true` still gives access until the
+        end of the paid period.
+      operationId: getMySubscription
+      responses:
+        "200":
+          description: The subscription, or `status null` if the user never subscribed
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Subscription"
+                  - $ref: "#/components/schemas/NoSubscription"
+              examples:
+                active:
+                  summary: Active subscription
+                  value:
+                    status: active
+                    plan:
+                      id: 0b6a8f3e-5d2c-4e1a-9b7f-3c8d2e1f4a01
+                      name: Plano mensal
+                      interval: month
+                    currentPeriodEnd: "2027-01-15T12:00:00.000Z"
+                    cancelAtPeriodEnd: false
+                    hasAccess: true
+                neverSubscribed:
+                  summary: Never subscribed
+                  value:
+                    status: null
+                    hasAccess: false
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /subscriptions/me/cancel:
+    post:
+      tags: [Subscriptions]
+      summary: Cancel at the end of the paid period
+      description: |
+        Asks Stripe to cancel the subscription at the end of the period that
+        was already paid. Access continues until then.
+
+        The answer is `202 Accepted` because the database does not change here:
+        it changes when the `customer.subscription.updated` webhook arrives.
+        Until then, `GET /subscriptions/me` may still show
+        `cancelAtPeriodEnd: false`.
+      operationId: cancelMySubscription
+      responses:
+        "202":
+          description: Cancellation requested
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, accessUntil]
+                properties:
+                  message:
+                    type: string
+                  accessUntil:
+                    type: string
+                    format: date-time
+                    description: When access ends (the end of the paid period).
+              example:
+                message: Cancelamento solicitado; o acesso vale até 15/01/2027.
+                accessUntil: "2027-01-15T12:00:00.000Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: The user has no subscription that gives access
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Você não tem uma assinatura ativa para cancelar
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          description: Stripe failed or is down
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Não foi possível cancelar a assinatura agora. Tente de novo.
+
+  /spreadsheets:
+    get:
+      tags: [Spreadsheets]
+      summary: List the spreadsheets
+      description: Any logged-in user can see the list. Downloading needs a subscription that gives access.
+      operationId: listSpreadsheets
+      responses:
+        "200":
+          description: The spreadsheets, sorted by name
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Spreadsheet"
+              example:
+                - id: 6f1d8a52-3b7e-4c2a-9d41-2a7c5e8b1f01
+                  name: Planilha de alimentação
+                - id: 6f1d8a52-3b7e-4c2a-9d41-2a7c5e8b1f02
+                  name: Planilha de treinos
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /spreadsheets/{id}/download:
+    get:
+      tags: [Spreadsheets]
+      summary: Download a spreadsheet
+      description: Sends the `.xlsx` file. Needs a subscription that gives access (`active` or `trialing`).
+      operationId: downloadSpreadsheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The `id` of a spreadsheet from `GET /spreadsheets`.
+          schema:
+            type: string
+          example: 6f1d8a52-3b7e-4c2a-9d41-2a7c5e8b1f01
+      responses:
+        "200":
+          description: The spreadsheet file
+          headers:
+            Content-Disposition:
+              description: Tells the browser to save the file, with its name.
+              schema:
+                type: string
+              example: attachment; filename="planilha-alimentacao.xlsx"
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The user has no subscription that gives access
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Você precisa de uma assinatura ativa para baixar as planilhas
+        "404":
+          description: The spreadsheet does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Planilha não encontrada
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /webhooks/stripe:
+    post:
+      tags: [Webhooks]
+      summary: Receive a notification from Stripe
+      description: |
+        Called by Stripe, not by the customer. The proof that it is Stripe is
+        the `Stripe-Signature` header, checked against the raw request body.
+
+        What the API does with each event:
+        1. Checks the signature. If it is invalid: `400`, and nothing is stored.
+        2. Stores the event in the `stripe_events` table, keyed by the event ID.
+           Event types the API does not handle are stored as `IGNORED`.
+        3. Processes it. A repeated event (same ID) is noticed and has no
+           effect. The event is used only as a signal: the API fetches the
+           current subscription state from Stripe and stores that, so events
+           out of order do no harm.
+
+        If processing fails, nothing is half-written, the event is marked
+        `FAILED` with the reason, and the answer is `500` so Stripe sends it
+        again. `npm run events:reprocess` also retries failed events.
+
+        Event types handled: `checkout.session.completed`,
+        `customer.subscription.created`, `customer.subscription.updated`,
+        `customer.subscription.deleted`, `invoice.paid`,
+        `invoice.payment_failed`.
+      operationId: receiveStripeWebhook
+      security: [] # authenticated by the Stripe-Signature header, not by the session
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: true
+          description: Signature created by Stripe with the webhook secret (`STRIPE_WEBHOOK_SECRET`).
+          schema:
+            type: string
+          example: t=1767139200,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd
+      requestBody:
+        required: true
+        description: A Stripe Event object, exactly as Stripe sends it.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, type]
+              properties:
+                id:
+                  type: string
+                  description: The event ID.
+                  example: evt_1QabcDEF
+                type:
+                  type: string
+                  example: customer.subscription.updated
+      responses:
+        "200":
+          description: Event received (processed, repeated or ignored)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received]
+                properties:
+                  received:
+                    type: boolean
+                    const: true
+              example:
+                received: true
+        "400":
+          description: Missing or invalid signature. Nothing is stored.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Assinatura do webhook inválida
+        "500":
+          description: Processing failed. The event is marked `FAILED` and Stripe will send it again.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                message: Erro interno do servidor
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sid
+      description: Session cookie created by `POST /auth/login`.
+
+  schemas:
+    User:
+      type: object
+      description: Public data of a user. The password hash never leaves the API.
+      required: [id, name, email]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+      example:
+        id: 9a2b7c1d-4e5f-4a6b-8c7d-1e2f3a4b5c6d
+        name: Ana Souza
+        email: ana@example.com
+
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Spaces at the start and end are removed.
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Spaces are removed and letters are lowercased.
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Spaces count as characters. No rules about uppercase or symbols (NIST SP 800-63B).
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+
+    Plan:
+      type: object
+      required: [id, name, interval, amount, currency]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        interval:
+          type: string
+          enum: [month, year]
+          description: How often the customer is charged.
+        amount:
+          type: integer
+          description: Price in cents. `2990` means R$ 29,90.
+        currency:
+          type: string
+          description: Currency code, lowercase.
+          example: brl
+
+    SubscriptionStatus:
+      type: string
+      description: The same statuses Stripe uses. Only `active` and `trialing` give access.
+      enum: [incomplete, incomplete_expired, trialing, active, past_due, canceled, unpaid, paused]
+
+    Subscription:
+      type: object
+      required: [status, plan, currentPeriodEnd, cancelAtPeriodEnd, hasAccess]
+      properties:
+        status:
+          $ref: "#/components/schemas/SubscriptionStatus"
+        plan:
+          type: object
+          required: [id, name, interval]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            interval:
+              type: string
+              enum: [month, year]
+        currentPeriodEnd:
+          type: string
+          format: date-time
+          description: End of the period that was already paid.
+        cancelAtPeriodEnd:
+          type: boolean
+          description: "`true` if the subscription ends at `currentPeriodEnd` and will not renew."
+        hasAccess:
+          type: boolean
+          description: "`true` if the user can download the spreadsheets now."
+
+    NoSubscription:
+      type: object
+      description: The user never subscribed.
+      required: [status, hasAccess]
+      properties:
+        status:
+          type: "null"
+        hasAccess:
+          type: boolean
+          const: false
+
+    Spreadsheet:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    Error:
+      type: object
+      description: Response for business errors (4xx) and unexpected errors (500).
+      required: [message]
+      properties:
+        message:
+          type: string
+      example:
+        message: Você precisa estar logado
+
+    ValidationError:
+      type: object
+      description: Response when the request body fails validation (422).
+      required: [message, issues]
+      properties:
+        message:
+          type: string
+        issues:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+                description: Path of the invalid field, with dots for nested fields.
+              message:
+                type: string
+      example:
+        message: Dados inválidos
+        issues:
+          - field: email
+            message: E-mail inválido
+
+  responses:
+    Unauthorized:
+      description: Not logged in, or the session expired
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            message: Você precisa estar logado
+
+    InvalidJson:
+      description: The request body is not valid JSON
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            message: JSON inválido
+
+    ValidationFailed:
+      description: The request body is valid JSON but fails validation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationError"
+
+    TooManyAttempts:
+      description: Too many attempts from this IP (rate limit)
+      headers:
+        RateLimit:
+          description: Remaining attempts and seconds until the limit resets.
+          schema:
+            type: string
+        RateLimit-Policy:
+          description: The limit and the time window.
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            message: Muitas tentativas. Tente de novo mais tarde.
+
+    InternalError:
+      description: Unexpected error on the server
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            message: Erro interno do servidor

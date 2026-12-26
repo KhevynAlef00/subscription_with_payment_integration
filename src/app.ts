@@ -20,6 +20,7 @@ import { SubscriptionsService } from "./services/subscriptions.service.js";
 import { PrismaPlansRepository } from "./repositories/catalog.repository.js";
 import { createCatalogRoutes } from "./routes/catalog.routes.js";
 import { CatalogService } from "./services/catalog.service.js";
+import { createDocsRoutes } from "./routes/docs.routes.js";
 import { healthRoutes } from "./routes/health.routes.js";
 import { UsersController } from "./controllers/users.controller.js";
 import { PrismaUsersRepository } from "./repositories/users.repository.js";
@@ -105,6 +106,7 @@ export function createApp(options: CreateAppOptions = {}) {
 
   // Rotas públicas.
   app.use("/health", healthRoutes);
+  app.use("/docs", createDocsRoutes()); // documentação da API (docs/openapi.yaml)
   app.use("/auth", createAuthRoutes(usersController, rateLimits));
   app.use("/plans", createCatalogRoutes(catalogController));
   app.use("/checkout", createCheckoutReturnRoutes(paymentsController));

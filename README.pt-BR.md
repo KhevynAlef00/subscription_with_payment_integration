@@ -8,7 +8,7 @@ Backend da plataforma de assinatura de planilhas Excel (alimentação, treinos e
 
 O foco do projeto não é o caminho feliz do pagamento, e sim **continuar correto quando algo dá errado**: aviso falso, aviso repetido, avisos fora de ordem, Stripe fora do ar. Cada um desses casos tem uma decisão escrita numa RFC e um teste automatizado que prova o comportamento.
 
-**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · testes com `node --test` (104 testes)
+**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · testes com `node --test` (106 testes)
 
 Autor: Khevyn Alef
 
@@ -93,6 +93,12 @@ cp .env.example .env        # se ainda não existir
 npm run prisma:migrate      # cria as tabelas no banco de desenvolvimento
 npm run dev                 # http://localhost:3333/health
 ```
+
+### Documentação da API
+
+Com a API rodando, abra **http://localhost:3333/docs**. É uma página do Swagger UI com todas as rotas, o corpo de cada requisição, as respostas e os erros. O "Try it out" manda requisições de verdade: faça o login com `POST /auth/login` na própria página e o cookie de sessão passa a valer nas rotas protegidas.
+
+O arquivo-fonte é o [docs/openapi.yaml](docs/openapi.yaml) (OpenAPI 3.1, em inglês). O mesmo documento em JSON fica em `/docs/openapi.json`, que o Postman importa (*Import* → colar a URL).
 
 Só é preciso deixar o **Docker aberto**. `npm run dev`, `npm test` e `npm run prisma:migrate` sobem o PostgreSQL e o Redis sozinhos (`npm run db:up`), esperam os dois ficarem prontos e geram o Prisma Client de novo. Se o Docker estiver fechado, o erro é `Cannot connect to the Docker daemon`: abra o Docker e rode o comando de novo.
 
