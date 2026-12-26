@@ -8,7 +8,7 @@ Backend for a subscription platform that sells Excel spreadsheets (meal plans, w
 
 The point of this project is not the happy path of a payment. It is **staying correct when something goes wrong**: a forged webhook, a duplicated webhook, webhooks out of order, Stripe being down. Each of these cases has a decision written down in an RFC and an automated test that proves the behavior.
 
-**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · tests with `node --test` (106 tests)
+**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · tests with `node --test` (106 tests) · lint with Oxlint
 
 Author: Khevyn Alef
 
@@ -67,6 +67,7 @@ Every decision is recorded in an RFC, with the options compared and the reason f
 | Event ordering | Fetch the current state from Stripe (O2), instead of comparing event timestamps | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md), Part 4 |
 | Access | Computed on the fly from the subscription; `past_due` does not grant access | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md), Part 5 |
 | Tests | Real Postgres + an in-memory fake Stripe, with no real key and no network; `node --test` over Vitest | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md), Part 6 |
+| Lint | Oxlint over ESLint: `typescript-eslint` does not work with TypeScript 7 yet, and Oxlint runs its type-aware rules on the TypeScript 7 compiler | [RFC-001](docs/rfc/RFC-001-stack-e-arquitetura.md), Follow-up |
 
 ### Project documents
 
@@ -108,6 +109,7 @@ You only need **Docker running**. `npm run dev`, `npm test` and `npm run prisma:
 | `npm run db:up` | Starts PostgreSQL and Redis and waits until both are ready |
 | `npm run build` / `npm start` | Compiles to `dist/` and runs the compiled version |
 | `npm run typecheck` | Checks types without emitting files |
+| `npm run lint` | Runs Oxlint with the rules in `.oxlintrc.json`, including type-aware ones such as a Promise without `await` |
 | `npm run prisma:migrate` | Creates and applies migrations from `prisma/schema.prisma` and generates the Prisma Client |
 | `npm run prisma:generate` | Regenerates the Prisma Client (the scripts above already do this) |
 | `npm run db:seed` | Registers the sample spreadsheets from `assets/spreadsheets` (safe to run again, no duplicates) |
@@ -298,6 +300,14 @@ npm test   # with Docker running; the database starts on its own
 - Test files run one at a time (`--test-concurrency=1`), because they share the database.
 - Each acceptance-criterion test title starts with `@spec:AC-xxx`, linking the test to the criterion in the [spec](.spec/features/cadastro-login/spec.md). To record the evidence: `node .claude/skills/onp-spec-driven/scripts/onp-spec.mjs verify cadastro-login` (or `verify pagamentos`).
 - No test talks to the real Stripe: they use an in-memory fake Stripe (`test/fakes`) and sign the events with the test secret from `.env.test`, which the real verifier checks.
+
+### Lint and CI
+
+`npm run lint` runs [Oxlint](https://oxc.rs/docs/guide/usage/linter) with the `correctness` rules (code that is wrong or useless) and the type-aware rules, such as `no-floating-promises`. Any warning fails the lint. Configuration: [.oxlintrc.json](.oxlintrc.json).
+
+Why not ESLint: the project uses TypeScript 7, which no longer ships the JavaScript compiler API, and `typescript-eslint` depends on that API. Oxlint reads the same config format as ESLint, so moving back is simple once `typescript-eslint` supports TypeScript 7.
+
+The [CI](.github/workflows/ci.yml) runs on every push to `main` and every pull request: `npm ci` → `typecheck` → `lint` → `npm test`. Lint comes before the tests because it takes seconds.
 
 ## Known limitations
 

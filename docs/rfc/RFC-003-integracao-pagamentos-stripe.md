@@ -11,7 +11,7 @@
 | **Due Date** | TBD (precisa estar decidida antes do TDD dos módulos `payments` e `subscriptions`) |
 | **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · **TDD: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md)** · seção "Referências" |
 | **Criado em** | 2026-12-13 |
-| **Última atualização** | 2026-12-25 |
+| **Última atualização** | 2026-12-26 |
 
 > **Requisitos de entrada:** esta RFC usa como requisitos a tabela de problemas reais (PRD-000 §2.2, citada no PRD como "2.3"), os cenários de negócio (§2.4) e os critérios de sucesso (§5). Cada decisão abaixo aponta qual desses itens ela atende.
 
@@ -370,7 +370,7 @@ Por que o `--import tsx`: o código importa com extensão `.js` (`import ... fro
 | 7. Confirmar na documentação, na versão da API fixada, os campos de período e a política de reenvio no modo de teste (Premissa 5) | Khevyn Alef | Antes de implementar (etapa 1 do TDD-003) | COMPLETE: com a API `2026-11-18.endive` fixada, o fim do período fica nos itens (`items.data[0].current_period_end`) e o vínculo da fatura em `invoice.parent.subscription_details.subscription` (spec de pagamentos, Q-001). A política de reenvio não foi confirmada na documentação; o `npm run events:reprocess` cobre o caso sem depender dela |
 | 8. Reunião de decisão e preenchimento da seção "Resultado" | Khevyn Alef | 2026-12-13 | COMPLETE |
 | 9. Escrever o TDD dos módulos `payments` e `subscriptions` (schema, rotas, `processStripeEvent`, matriz de testes) | Khevyn Alef | 2026-12-13 | COMPLETE: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) |
-| 10. Publicar o repositório no GitHub e configurar o CI (GitHub Actions). O CI só roda no GitHub, então depende dessa publicação; até lá, os testes rodam localmente com `npm test` | Khevyn Alef | Quando o repositório for para o GitHub | COMPLETE: publicado em 2026-12-25 ([repositório](https://github.com/KhevynAlef00/subscription_with_payment_integration)); o CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) roda `npm ci` → `typecheck` → `npm test`. O PostgreSQL sobe pelo mesmo `docker-compose.yml` do desenvolvimento, e não como serviço do GitHub Actions, para o CI repetir o `npm test` local. O passo de lint entra com o ESLint (follow-up da RFC-001) |
+| 10. Publicar o repositório no GitHub e configurar o CI (GitHub Actions). O CI só roda no GitHub, então depende dessa publicação; até lá, os testes rodam localmente com `npm test` | Khevyn Alef | Quando o repositório for para o GitHub | COMPLETE: publicado em 2026-12-25 ([repositório](https://github.com/KhevynAlef00/subscription_with_payment_integration)); o CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) roda `npm ci` → `typecheck` → `lint` → `npm test`. O PostgreSQL sobe pelo mesmo `docker-compose.yml` do desenvolvimento, e não como serviço do GitHub Actions, para o CI repetir o `npm test` local. O passo de lint entrou em 2026-12-26, com o Oxlint (follow-up da RFC-001) |
 
 ---
 

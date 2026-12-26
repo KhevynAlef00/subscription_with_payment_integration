@@ -8,7 +8,7 @@ Backend da plataforma de assinatura de planilhas Excel (alimentação, treinos e
 
 O foco do projeto não é o caminho feliz do pagamento, e sim **continuar correto quando algo dá errado**: aviso falso, aviso repetido, avisos fora de ordem, Stripe fora do ar. Cada um desses casos tem uma decisão escrita numa RFC e um teste automatizado que prova o comportamento.
 
-**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · testes com `node --test` (106 testes)
+**Stack:** Node.js + TypeScript + Express 5 + Prisma ORM 7 (PostgreSQL) + BullMQ (Redis) + Zod · testes com `node --test` (106 testes) · lint com Oxlint
 
 Autor: Khevyn Alef
 
@@ -67,6 +67,7 @@ Cada decisão foi registrada numa RFC, com as opções comparadas e o motivo da 
 | Ordem dos eventos | Buscar o estado atual no Stripe (O2), no lugar de comparar datas dos eventos | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md), Parte 4 |
 | Acesso | Calculado na hora a partir da assinatura; `past_due` não dá acesso | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md), Parte 5 |
 | Testes | Postgres de verdade + Stripe falso em memória, sem chave real nem rede; `node --test` no lugar de Vitest | [RFC-003](docs/rfc/RFC-003-integracao-pagamentos-stripe.md), Parte 6 |
+| Lint | Oxlint no lugar do ESLint: o `typescript-eslint` ainda não funciona com o TypeScript 7, e o Oxlint roda as regras que olham os tipos no compilador do TypeScript 7 | [RFC-001](docs/rfc/RFC-001-stack-e-arquitetura.md), Follow-up |
 
 ### Documentação do projeto
 
@@ -108,6 +109,7 @@ Só é preciso deixar o **Docker aberto**. `npm run dev`, `npm test` e `npm run 
 | `npm run db:up` | Sobe PostgreSQL e Redis e espera os dois ficarem prontos |
 | `npm run build` / `npm start` | Compila para `dist/` e roda a versão compilada |
 | `npm run typecheck` | Checa os tipos sem gerar arquivos |
+| `npm run lint` | Roda o Oxlint com as regras do `.oxlintrc.json`, inclusive as que olham os tipos, como Promise sem `await` |
 | `npm run prisma:migrate` | Cria e aplica migrations a partir de `prisma/schema.prisma` e gera o Prisma Client |
 | `npm run prisma:generate` | Gera o Prisma Client de novo (os scripts acima já fazem isso) |
 | `npm run db:seed` | Cadastra as planilhas de exemplo de `assets/spreadsheets` (pode rodar de novo sem duplicar) |
@@ -298,6 +300,14 @@ npm test   # com o Docker aberto; o banco sobe sozinho
 - Os arquivos rodam um de cada vez (`--test-concurrency=1`), porque compartilham o banco.
 - O título de cada teste de critério começa com `@spec:AC-xxx`, ligando o teste ao critério da [spec](.spec/features/cadastro-login/spec.md). Para registrar as provas: `node .claude/skills/onp-spec-driven/scripts/onp-spec.mjs verify cadastro-login` (ou `verify pagamentos`).
 - Nenhum teste fala com o Stripe de verdade: eles usam um Stripe falso em memória (`test/fakes`) e assinam os avisos com o segredo de teste do `.env.test`, conferido pelo verificador de verdade.
+
+### Lint e CI
+
+O `npm run lint` roda o [Oxlint](https://oxc.rs/docs/guide/usage/linter) com as regras `correctness` (código errado ou inútil) e as regras que olham os tipos, como a `no-floating-promises`. Qualquer aviso reprova o lint. Configuração: [.oxlintrc.json](.oxlintrc.json).
+
+Por que não o ESLint: o projeto usa o TypeScript 7, que não traz mais a API do compilador em JavaScript, e o `typescript-eslint` depende dessa API. O Oxlint lê o mesmo formato de configuração do ESLint, então voltar é simples quando o `typescript-eslint` suportar o TypeScript 7.
+
+O [CI](.github/workflows/ci.yml) roda a cada push na `main` e a cada pull request: `npm ci` → `typecheck` → `lint` → `npm test`. O lint vem antes dos testes porque leva segundos.
 
 ## Limitações conhecidas
 

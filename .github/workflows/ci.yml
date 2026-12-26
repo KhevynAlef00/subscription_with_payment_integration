@@ -1,5 +1,5 @@
 # CI: a cada push na main e a cada pull request, o GitHub baixa o projeto
-# numa máquina limpa, checa os tipos e roda todos os testes (RFC-003, Parte 6).
+# numa máquina limpa, checa os tipos, roda o lint e todos os testes (RFC-003, Parte 6).
 # Nenhum segredo é usado: os testes falam com um Stripe falso e usam os
 # valores falsos do .env.test.
 name: CI
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   test:
-    name: Typecheck e testes
+    name: Typecheck, lint e testes
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -37,6 +37,11 @@ jobs:
 
       - name: Checar os tipos
         run: npm run typecheck
+
+      # Oxlint (.oxlintrc.json). Vem antes dos testes porque leva segundos:
+      # se o lint reprovar, o CI para cedo, sem esperar o banco subir.
+      - name: Rodar o lint
+        run: npm run lint
 
       # O pretest sobe PostgreSQL e Redis com o docker-compose.yml (a máquina
       # do GitHub já tem Docker), cria o banco de teste e aplica as migrations.

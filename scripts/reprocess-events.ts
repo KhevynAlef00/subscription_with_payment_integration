@@ -46,7 +46,7 @@ export async function reprocessEvents(dependencies: ReprocessDependencies): Prom
       // Um evento que falha não impede os outros. Ele continua FAILED,
       // com o novo motivo, para a próxima rodada.
       summary.failed += 1;
-      log(`✘ ${event.id} (${event.type}): ${error instanceof Error ? error.message : error}`);
+      log(`✘ ${event.id} (${event.type}): ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 

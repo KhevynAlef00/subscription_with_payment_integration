@@ -1,0 +1,34 @@
+// Configuração do Oxlint (npm run lint). Formato compatível com o do ESLint.
+// Por que Oxlint e não ESLint: o typescript-eslint ainda não funciona com o
+// TypeScript 7 (que não tem mais a API em JavaScript). O Oxlint usa o próprio
+// compilador do TypeScript 7 para as regras que olham os tipos.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "node", "import"],
+  // "correctness": as regras que pegam código errado ou inútil (o conjunto recomendado).
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    // Liga as regras que precisam dos tipos (ex.: Promise sem await).
+    "typeAware": true,
+    // Aviso também reprova o lint, para o CI não deixar passar nada.
+    "denyWarnings": true
+  },
+  "env": {
+    "builtin": true,
+    "node": true
+  },
+  // Código que não é nosso ou que é gerado.
+  "ignorePatterns": [".claude/**", "dist/**", "src/generated/**"],
+  "overrides": [
+    {
+      // Nos testes, cada test(...) devolve uma Promise que o próprio node:test
+      // acompanha; a documentação dele diz que não precisa de await.
+      "files": ["**/*.test.ts", "test/**/*.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
+    }
+  ]
+}
