@@ -73,7 +73,7 @@ Cada decisão foi registrada numa RFC, com as opções comparadas e o motivo da 
 
 | Tipo | Documento | Assunto |
 |---|---|---|
-| PRD | [PRD-000](docs/prds/000-projeto-acompanhado-video-luidpadre.md) | Referência do projeto: o quê, por quê e para quem |
+| PRD | [PRD-000](docs/prds/000-visao-geral-projeto.md) | Referência do projeto: o quê, por quê e para quem |
 | PRD | [PRD-001](docs/prds/001-definicoes-iniciais-produto.md) | Definições iniciais do produto |
 | PRD | [PRD-002](docs/prds/002-fluxo-cadastro-cliente-v2.md) | Cadastro do cliente |
 | RFC | [RFC-001](docs/rfc/RFC-001-stack-e-arquitetura.md) | Stack e arquitetura |
@@ -311,7 +311,7 @@ O [CI](.github/workflows/ci.yml) roda a cada push na `main` e a cada pull reques
 
 ## Limitações conhecidas
 
-- **O download das planilhas é um placeholder.** Num produto real com mensalidade, liberar o download não faz sentido: o cliente pagaria um mês, baixaria tudo e cancelaria. Como o projeto é de estudo e o foco é a integração de pagamentos ([PRD-000](docs/prds/000-projeto-acompanhado-video-luidpadre.md)), o download foi mantido por ser o jeito mais simples de ter algo a proteger e de testar o ciclo de uma assinatura mensal: o cliente paga e usa durante o período; a Stripe renova a cobrança a cada mês; se a renovação falhar ou ele cancelar, as funções pagas são bloqueadas, e só voltam com um novo pagamento. No produto real, o cliente usaria as planilhas dentro do site, registrando treinos, dieta e hábitos, e o valor da assinatura estaria nesse uso contínuo e no histórico guardado. O login continuaria funcionando sem assinatura, para que ele possa ver a situação e renovar; só as funções pagas ficariam bloqueadas. A troca não mexe nos pagamentos: a regra de quem tem acesso fica num lugar só ([access-policy.ts](src/services/access-policy.ts)).
+- **O download das planilhas é um placeholder.** Num produto real com mensalidade, liberar o download não faz sentido: o cliente pagaria um mês, baixaria tudo e cancelaria. Como o projeto é de estudo e o foco é a integração de pagamentos ([PRD-000](docs/prds/000-visao-geral-projeto.md)), o download foi mantido por ser o jeito mais simples de ter algo a proteger e de testar o ciclo de uma assinatura mensal: o cliente paga e usa durante o período; a Stripe renova a cobrança a cada mês; se a renovação falhar ou ele cancelar, as funções pagas são bloqueadas, e só voltam com um novo pagamento. No produto real, o cliente usaria as planilhas dentro do site, registrando treinos, dieta e hábitos, e o valor da assinatura estaria nesse uso contínuo e no histórico guardado. O login continuaria funcionando sem assinatura, para que ele possa ver a situação e renovar; só as funções pagas ficariam bloqueadas. A troca não mexe nos pagamentos: a regra de quem tem acesso fica num lugar só ([access-policy.ts](src/services/access-policy.ts)).
 - **O cadastro revela se um e-mail já existe** (resposta `409`). Sem envio de e-mail, não há como responder de forma genérica. Vai ser resolvido junto com a verificação de e-mail (TDD-002 §5.4).
 - **O limite de tentativas fica na memória do processo:** zera quando a API reinicia e não funciona com mais de uma instância. Com várias instâncias, o contador teria de ir para o Redis.
 - **Ainda não existem:** verificação de e-mail, "esqueci a senha", troca de senha, login com Google e 2FA (RFC-002).

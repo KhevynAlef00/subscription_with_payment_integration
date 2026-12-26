@@ -1,6 +1,6 @@
 Autor: Khevyn Alef
 
-Referencia: [001-definicoes-iniciais-produto](001-definicoes-iniciais-produto.md), [000-projeto-acompanhado-video-luidpadre](000-projeto-acompanhado-video-luidpadre.md)
+Referencia: [001-definicoes-iniciais-produto](001-definicoes-iniciais-produto.md), [PRD-000](000-visao-geral-projeto.md)
 
 Documentos derivados: [RFC-002](../rfc/RFC-002-cadastro-autenticacao-autorizacao.md) (decisão: v1 só com e-mail e senha) · [TDD-002](../tdd/TDD-002-cadastro-login.md) (implementação)
 

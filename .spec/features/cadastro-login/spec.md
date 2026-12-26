@@ -20,7 +20,7 @@
 O cliente precisa criar uma conta e entrar com e-mail e senha para depois assinar um plano e baixar planilhas. Esta spec é a fundação do projeto: o módulo de pagamentos (TDD-003) depende do usuário logado e da proteção de rotas criados aqui.
 
 **Documentos de origem** (esta spec aponta para eles, não os substitui):
-[PRD-000](../../../docs/prds/000-projeto-acompanhado-video-luidpadre.md) ·
+[PRD-000](../../../docs/prds/000-visao-geral-projeto.md) ·
 [PRD-002](../../../docs/prds/002-fluxo-cadastro-cliente-v2.md) ·
 [RFC-001](../../../docs/rfc/RFC-001-stack-e-arquitetura.md) (stack e camadas) ·
 [RFC-002](../../../docs/rfc/RFC-002-cadastro-autenticacao-autorizacao.md) (decisões de autenticação) ·

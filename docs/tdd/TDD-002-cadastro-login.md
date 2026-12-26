@@ -3,7 +3,7 @@
 > módulos: `users`, `shared/auth`
 > status: revisado: pronto para implementar
 
-**Documentos vinculados:** [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-002](../prds/002-fluxo-cadastro-cliente-v2.md) · [RFC-001](../rfc/RFC-001-stack-e-arquitetura.md) (stack e camadas) · [RFC-002](../rfc/RFC-002-cadastro-autenticacao-autorizacao.md) (decisão desta implementação) · [TDD-003](TDD-003-pagamentos-assinaturas.md) (usa o usuário e a sessão definidos aqui)
+**Documentos vinculados:** [PRD-000](../prds/000-visao-geral-projeto.md) · [PRD-002](../prds/002-fluxo-cadastro-cliente-v2.md) · [RFC-001](../rfc/RFC-001-stack-e-arquitetura.md) (stack e camadas) · [RFC-002](../rfc/RFC-002-cadastro-autenticacao-autorizacao.md) (decisão desta implementação) · [TDD-003](TDD-003-pagamentos-assinaturas.md) (usa o usuário e a sessão definidos aqui)
 
 ---
 

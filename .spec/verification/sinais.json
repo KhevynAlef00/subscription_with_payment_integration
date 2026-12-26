@@ -374,10 +374,10 @@
       "codigo": "VERIFY_OBSOLETO",
       "feature": "cadastro-login",
       "ref": "—",
-      "ocorrencias": 5,
+      "ocorrencias": 6,
       "primeiraVez": "2026-12-15T19:17:54.006Z",
-      "ultimaVez": "2026-12-16T19:29:58.654Z",
-      "gitRev": "879006c"
+      "ultimaVez": "2026-12-26T22:55:25.543Z",
+      "gitRev": "b106985"
     },
     "Q_ABERTA::pagamentos::Q-001": {
       "codigo": "Q_ABERTA",
@@ -680,28 +680,28 @@
       "codigo": "VERIFY_OBSOLETO",
       "feature": "pagamentos",
       "ref": "—",
-      "ocorrencias": 1,
+      "ocorrencias": 2,
       "primeiraVez": "2026-12-16T16:47:51.365Z",
-      "ultimaVez": "2026-12-16T16:47:51.365Z",
-      "gitRev": "8a6e8a5"
+      "ultimaVez": "2026-12-26T22:55:25.543Z",
+      "gitRev": "b106985"
     },
     "REVISAO_IMPACTO_PENDENTE::pagamentos::.spec/features/pagamentos/governance.json": {
       "codigo": "REVISAO_IMPACTO_PENDENTE",
       "feature": "pagamentos",
       "ref": ".spec/features/pagamentos/governance.json",
-      "ocorrencias": 5,
+      "ocorrencias": 6,
       "primeiraVez": "2026-12-16T17:21:12.686Z",
-      "ultimaVez": "2026-12-16T22:35:32.686Z",
-      "gitRev": "77bd595"
+      "ultimaVez": "2026-12-26T22:55:25.539Z",
+      "gitRev": "b106985"
     },
     "DECISAO_CLIENTE_PENDENTE::pagamentos::.spec/features/pagamentos/governance.json": {
       "codigo": "DECISAO_CLIENTE_PENDENTE",
       "feature": "pagamentos",
       "ref": ".spec/features/pagamentos/governance.json",
-      "ocorrencias": 5,
+      "ocorrencias": 6,
       "primeiraVez": "2026-12-16T17:21:12.687Z",
-      "ultimaVez": "2026-12-16T22:35:32.688Z",
-      "gitRev": "77bd595"
+      "ultimaVez": "2026-12-26T22:55:25.543Z",
+      "gitRev": "b106985"
     },
     "ASM_ABERTA::pagamentos::ASM-006": {
       "codigo": "ASM_ABERTA",
@@ -711,6 +711,15 @@
       "primeiraVez": "2026-12-16T22:35:29.169Z",
       "ultimaVez": "2026-12-16T22:35:32.688Z",
       "gitRev": "77bd595"
+    },
+    "ARQUIVO_ORFAO::—::src/routes/docs.routes.ts": {
+      "codigo": "ARQUIVO_ORFAO",
+      "feature": "—",
+      "ref": "src/routes/docs.routes.ts",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-26T22:55:25.543Z",
+      "ultimaVez": "2026-12-26T22:56:10.993Z",
+      "gitRev": "b106985"
     }
   }
 }

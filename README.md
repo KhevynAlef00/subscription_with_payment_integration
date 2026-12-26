@@ -73,7 +73,7 @@ Every decision is recorded in an RFC, with the options compared and the reason f
 
 | Type | Document | Subject |
 |---|---|---|
-| PRD | [PRD-000](docs/prds/000-projeto-acompanhado-video-luidpadre.md) | Project reference: what, why and for whom |
+| PRD | [PRD-000](docs/prds/000-visao-geral-projeto.md) | Project reference: what, why and for whom |
 | PRD | [PRD-001](docs/prds/001-definicoes-iniciais-produto.md) | Initial product definitions |
 | PRD | [PRD-002](docs/prds/002-fluxo-cadastro-cliente-v2.md) | Customer sign-up |
 | RFC | [RFC-001](docs/rfc/RFC-001-stack-e-arquitetura.md) | Stack and architecture |
@@ -311,7 +311,7 @@ The [CI](.github/workflows/ci.yml) runs on every push to `main` and every pull r
 
 ## Known limitations
 
-- **The spreadsheet download is a placeholder.** In a real monthly-subscription product, a download makes no sense: the customer would pay for one month, download everything and cancel. Since this is a study project focused on the payment integration ([PRD-000](docs/prds/000-projeto-acompanhado-video-luidpadre.md)), the download was kept as the simplest way to have something to protect and to test the cycle of a monthly subscription: the customer pays and uses it during the period; Stripe renews the charge every month; if the renewal fails or the customer cancels, the paid features are blocked, and they only come back with a new payment. In the real product, the customer would use the spreadsheets inside the site, logging workouts, diet and habits, and the value of the subscription would be in that ongoing use and in the stored history. Login would keep working without a subscription, so the customer could see their status and renew; only the paid features would be blocked. The change does not touch payments: the access rule lives in one place ([access-policy.ts](src/services/access-policy.ts)).
+- **The spreadsheet download is a placeholder.** In a real monthly-subscription product, a download makes no sense: the customer would pay for one month, download everything and cancel. Since this is a study project focused on the payment integration ([PRD-000](docs/prds/000-visao-geral-projeto.md)), the download was kept as the simplest way to have something to protect and to test the cycle of a monthly subscription: the customer pays and uses it during the period; Stripe renews the charge every month; if the renewal fails or the customer cancels, the paid features are blocked, and they only come back with a new payment. In the real product, the customer would use the spreadsheets inside the site, logging workouts, diet and habits, and the value of the subscription would be in that ongoing use and in the stored history. Login would keep working without a subscription, so the customer could see their status and renew; only the paid features would be blocked. The change does not touch payments: the access rule lives in one place ([access-policy.ts](src/services/access-policy.ts)).
 - **Sign-up reveals whether an email already exists** (`409` response). Without sending email, there is no way to give a generic answer. This will be solved together with email verification (TDD-002 §5.4).
 - **The rate limiter lives in the process memory:** it resets when the API restarts and does not work with more than one instance. With several instances, the counter would have to move to Redis.
 - **Not built yet:** email verification, "forgot password", password change, Google sign-in and 2FA (RFC-002).

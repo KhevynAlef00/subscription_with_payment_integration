@@ -3,7 +3,7 @@
 > módulos: `payments`, `subscriptions`, `catalog`, `downloads`, `shared/payments`
 > status: revisado: pronto para implementar (após o TDD-002)
 
-**Documentos vinculados:** [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) (requisitos: §2.2 problemas, §2.4 cenários, §5 critérios de sucesso) · [RFC-001](../rfc/RFC-001-stack-e-arquitetura.md) · [RFC-002](../rfc/RFC-002-cadastro-autenticacao-autorizacao.md) · [RFC-003](../rfc/RFC-003-integracao-pagamentos-stripe.md) (decisões K1, W1, I3, O2, A1, T3) · [TDD-002](TDD-002-cadastro-login.md) (usuário, sessão, `requireAuth`, infraestrutura de testes)
+**Documentos vinculados:** [PRD-000](../prds/000-visao-geral-projeto.md) (requisitos: §2.2 problemas, §2.4 cenários, §5 critérios de sucesso) · [RFC-001](../rfc/RFC-001-stack-e-arquitetura.md) · [RFC-002](../rfc/RFC-002-cadastro-autenticacao-autorizacao.md) · [RFC-003](../rfc/RFC-003-integracao-pagamentos-stripe.md) (decisões K1, W1, I3, O2, A1, T3) · [TDD-002](TDD-002-cadastro-login.md) (usuário, sessão, `requireAuth`, infraestrutura de testes)
 
 ---
 

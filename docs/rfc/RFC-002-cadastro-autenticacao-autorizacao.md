@@ -9,13 +9,13 @@
 | **Contributors** | n/a (projeto individual) |
 | **Informed** | Avaliadores técnicos que lerem o repositório (PRD-000 §4.1) |
 | **Due Date** | 2026-12-13 |
-| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-002](../prds/002-fluxo-cadastro-cliente-v2.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · **TDD: [TDD-002](../tdd/TDD-002-cadastro-login.md)** · seção "Referências" |
+| **Resources** | [PRD-000](../prds/000-visao-geral-projeto.md) · [PRD-002](../prds/002-fluxo-cadastro-cliente-v2.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · **TDD: [TDD-002](../tdd/TDD-002-cadastro-login.md)** · seção "Referências" |
 | **Criado em** | 2026-12-09 |
 | **Última atualização** | 2026-12-25 |
 
 > **Numeração:** a RFC-001 reservou o número 002 para "provedor de pagamento e modelo de assinatura". Esta RFC usa o 002 para acompanhar o PRD-002. A RFC de pagamento passa a ser a **RFC-003**.
 
-> **Revisão de 2026-12-13 (leia antes):** depois desta RFC foi escrito o [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md), que define o projeto como portfólio, com Stripe em modo de teste e sem clientes reais, e cujo Princípio 1 é *"pequeno, bem organizado e consistente vence grande e incompleto"*. Por isso a **v1 usa só cadastro e login com e-mail e senha simples**. A análise completa abaixo continua válida como **plano de evolução** (Google, verificação de e-mail, 2FA, passkeys, staff). A decisão da v1 e o que ficou para depois estão em **"Resultado"**.
+> **Revisão de 2026-12-13 (leia antes):** depois desta RFC foi escrito o [PRD-000](../prds/000-visao-geral-projeto.md), que define o projeto como portfólio, com Stripe em modo de teste e sem clientes reais, e cujo Princípio 1 é *"pequeno, bem organizado e consistente vence grande e incompleto"*. Por isso a **v1 usa só cadastro e login com e-mail e senha simples**. A análise completa abaixo continua válida como **plano de evolução** (Google, verificação de e-mail, 2FA, passkeys, staff). A decisão da v1 e o que ficou para depois estão em **"Resultado"**.
 
 ---
 

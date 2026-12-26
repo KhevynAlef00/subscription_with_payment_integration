@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "large": false,
+  "domains": [],
+  "decisions": [
+    {
+      "conflictId": "impacto:pagamentos",
+      "choice": "prosseguir",
+      "answer": "pode renomear e depois fazer commit e push",
+      "source": "Mensagem de Khevyn Alef no chat do Claude Code (VS Code), 2026-12-26, em resposta à pergunta 'Renomeio o PRD-000 para 000-visao-geral-projeto.md, atualizo os 12 links e registro a aprovação na ferramenta de specs?'",
+      "fingerprint": "4190df45b6e83ada77224ce5c4f84ff90c0aa20ab7a08a4bc68a9642f0447183",
+      "ownFingerprint": "8447a7c12bef5758b8735a1092489e6e95be60422f61b5e23d143163324ab45b",
+      "conflictFingerprint": "2c7916f67663e67d3e2904ee549444ecbb9837dd9a7d1faa69c210904c456fd4",
+      "answeredAt": "2026-12-26T22:55:36.746Z"
+    }
+  ],
+  "clientRequest": "",
+  "review": {
+    "summary": "Revisão de 2026-12-26: o PRD-000 foi renomeado de 000-projeto-acompanhado-video-luidpadre.md para 000-visao-geral-projeto.md, e o texto dele perdeu as menções à origem da ideia (sem mudar problemas, cenários, princípios nem critérios). Na spec de cadastro-login mudou só o endereço do link para o PRD-000 (linha 23); nenhum critério de aceite, história, premissa, tarefa, código ou teste mudou. Nos documentos ligados, a mesma troca de link: README.md, README.pt-BR.md, PRD-001, PRD-002, RFC-001, RFC-002, RFC-003, TDD-002, TDD-003 e a spec de pagamentos. Sem contradição com a constituição, as RFCs ou os TDDs. Todos os links conferidos: apontam para um arquivo que existe.",
+    "reviewer": "Claude Code (VS Code), sessão de 2026-12-26, renomeação do PRD-000",
+    "conflicts": [
+      {
+        "id": "impacto:pagamentos",
+        "automatic": true,
+        "feature": "pagamentos",
+        "summary": "A mudança interfere no domínio da feature pagamentos.",
+        "files": [
+          ".env.test",
+          "README.md",
+          "package.json",
+          "prisma/migrations/",
+          "prisma/schema.prisma",
+          "src/app.ts",
+          "src/repositories/users.repository.ts",
+          "src/server.ts",
+          "src/shared/config/env.ts",
+          "src/shared/database/prisma.ts"
+        ],
+        "domains": [],
+        "rule": ".spec/features/pagamentos/spec.md"
+      }
+    ],
+    "fingerprint": "4190df45b6e83ada77224ce5c4f84ff90c0aa20ab7a08a4bc68a9642f0447183",
+    "ownFingerprint": "8447a7c12bef5758b8735a1092489e6e95be60422f61b5e23d143163324ab45b",
+    "reviewedAt": "2026-12-26T22:55:36.619Z",
+    "documents": [
+      ".spec/features/cadastro-login/spec.md",
+      ".spec/features/cadastro-login/tasks.md",
+      ".spec/features/pagamentos/spec.md",
+      ".spec/features/pagamentos/tasks.md",
+      ".spec/constituicao.md",
+      "onpspec.config.json"
+    ]
+  }
+}

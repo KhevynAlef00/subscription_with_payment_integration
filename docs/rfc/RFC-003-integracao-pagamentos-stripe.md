@@ -9,7 +9,7 @@
 | **Contributors** | n/a (projeto individual) |
 | **Informed** | Avaliadores técnicos que lerem o repositório (PRD-000 §4.1) |
 | **Due Date** | TBD (precisa estar decidida antes do TDD dos módulos `payments` e `subscriptions`) |
-| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · **TDD: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md)** · seção "Referências" |
+| **Resources** | [PRD-000](../prds/000-visao-geral-projeto.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-001](RFC-001-stack-e-arquitetura.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · **TDD: [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md)** · seção "Referências" |
 | **Criado em** | 2026-12-13 |
 | **Última atualização** | 2026-12-26 |
 
@@ -22,7 +22,7 @@
 **Estado atual**
 O backend existe como esqueleto (RFC-001: Node.js + TypeScript + Express 5 + Prisma 7 + PostgreSQL + BullMQ/Redis + Zod, monólito modular em camadas). Os módulos `src/modules/payments` e `src/modules/subscriptions` estão vazios, o `schema.prisma` não tem nenhum model, não há testes, CI nem commits no repositório. A RFC-002 (cadastro e autenticação) ainda não foi decidida.
 
-O PRD-000 fixou o provedor: **Stripe em ambiente de teste**. Ele também mudou o objetivo do projeto: o repositório é a **evidência técnica para um avaliador** (CTO, tech lead) e segue o vídeo do CTO da Losef, cuja ideia central é:
+O PRD-000 fixou o provedor: **Stripe em ambiente de teste**. Ele também mudou o objetivo do projeto: o repositório é a **evidência técnica para um avaliador** (CTO, tech lead), e a ideia central dele é:
 
 > Integrar dois sistemas que estão funcionando é relativamente fácil. **O desafio real aparece quando um deles falha.**
 
@@ -410,7 +410,7 @@ Todas as escolhas tiveram a maior nota nos critérios, exceto W1, que empatou te
 
 ## Referências
 
-- PRD-000: referência do vídeo do CTO da Losef (Projeto 3: plataforma de assinaturas com integração de pagamentos)
+- PRD-000: visão geral do projeto (o quê, por quê e para quem)
 - Stripe: Receive events in your webhook endpoint (assinatura, reenvio, eventos duplicados e ordem): <https://docs.stripe.com/webhooks>
 - Stripe: Using webhooks with subscriptions: <https://docs.stripe.com/billing/subscriptions/webhooks>
 - Stripe: Build a subscriptions integration com Checkout: <https://docs.stripe.com/billing/subscriptions/build-subscriptions>

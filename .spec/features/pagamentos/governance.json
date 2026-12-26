@@ -42,12 +42,32 @@
       "ownFingerprint": "b1cf5c8c613e34581ec7a76635dce369c96202bbb8c7b40bbd3b4ec484765051",
       "conflictFingerprint": "3305e6a3dabeb2fce3a65d70beaaf9ecd329bc83c878e68a8ef8f23f5fc764a1",
       "answeredAt": "2026-12-16T22:36:52.620Z"
+    },
+    {
+      "conflictId": "impacto:cadastro-login",
+      "choice": "prosseguir",
+      "answer": "pode renomear e depois fazer commit e push",
+      "source": "Mensagem de Khevyn Alef no chat do Claude Code (VS Code), 2026-12-26, em resposta à pergunta 'Renomeio o PRD-000 para 000-visao-geral-projeto.md, atualizo os 12 links e registro a aprovação na ferramenta de specs?'",
+      "fingerprint": "2fb1a0b3e64a21db49de4362ecb77d2ed3ed8f0e482ddfff573899bbfc0d4780",
+      "ownFingerprint": "34f01ca8b8a531b1c861e2262a569f424836ed23972d67a1d96092ee1dd37f92",
+      "conflictFingerprint": "3305e6a3dabeb2fce3a65d70beaaf9ecd329bc83c878e68a8ef8f23f5fc764a1",
+      "answeredAt": "2026-12-26T22:55:36.482Z"
+    },
+    {
+      "conflictId": "impacto:cadastro-login",
+      "choice": "prosseguir",
+      "answer": "pode renomear e depois fazer commit e push",
+      "source": "Mensagem de Khevyn Alef no chat do Claude Code (VS Code), 2026-12-26, em resposta à pergunta 'Renomeio o PRD-000 para 000-visao-geral-projeto.md, atualizo os 12 links e registro a aprovação na ferramenta de specs?'",
+      "fingerprint": "a4b66b86b3f19fd27cb55ae0700afd7acb662b73610230c93852a7efdacc2ead",
+      "ownFingerprint": "34f01ca8b8a531b1c861e2262a569f424836ed23972d67a1d96092ee1dd37f92",
+      "conflictFingerprint": "3305e6a3dabeb2fce3a65d70beaaf9ecd329bc83c878e68a8ef8f23f5fc764a1",
+      "answeredAt": "2026-12-26T22:56:10.642Z"
     }
   ],
   "clientRequest": "",
   "review": {
-    "summary": "Revisão da etapa 3 (T-018 a T-021, commits c95dbe3..879006c + README). Impacto no domínio cadastro-login, todo aditivo: src/app.ts ganhou as rotas /subscriptions e /spreadsheets (ambas com o requireAuth existente, sem alterá-lo), passou o paymentGateway ao SubscriptionsService e exportou createWebhookService (a mesma montagem que já existia, agora reutilizada pelo scripts/reprocess-events.ts); /auth e /users não mudaram. package.json ganhou os scripts db:seed e events:reprocess, sem mexer em test/pretest. README.md ganhou a seção 'Pagamentos e assinaturas', linhas novas nas tabelas e limitações novas; o texto de Cadastro e login não mudou. users.repository.ts, server.ts, env.ts, prisma.ts, schema.prisma, migrations e .env.test não mudaram. Sem contradição com TDD-002/RFC-002, TDD-003/RFC-003 nem com a constituição. Testes do cadastro-login continuam passando (suíte completa 111/111). Atualização (fechamento): depois da decisão anterior, só mudaram o status da spec (em-implementacao → auditada) e as notas/status da T-021 em tasks.md; nenhum código mudou. ASM-006 confirmada por Khevyn Alef.",
-    "reviewer": "Claude Code (VS Code), sessão de 2026-12-16, fechamento da etapa 3 de pagamentos",
+    "summary": "Revisão de 2026-12-26: o PRD-000 foi renomeado de 000-projeto-acompanhado-video-luidpadre.md para 000-visao-geral-projeto.md, e o texto dele perdeu as menções à origem da ideia (sem mudar problemas, cenários, princípios nem critérios). Na spec de pagamentos mudou só o endereço do link para o PRD-000 (linha 23); nenhum critério de aceite, história, premissa, tarefa, código ou teste mudou. Nos documentos ligados, a mesma troca de link: README.md, README.pt-BR.md, PRD-001, PRD-002, RFC-001, RFC-002, RFC-003, TDD-002, TDD-003 e a spec de cadastro-login. Sem contradição com a constituição, as RFCs ou os TDDs. Todos os links conferidos: apontam para um arquivo que existe.",
+    "reviewer": "Claude Code (VS Code), sessão de 2026-12-26, renomeação do PRD-000",
     "conflicts": [
       {
         "id": "impacto:cadastro-login",
@@ -70,9 +90,9 @@
         "rule": ".spec/features/cadastro-login/spec.md"
       }
     ],
-    "fingerprint": "865f8b2ce2e488fe7313d2bfff491443c7e0491d414ab7a3a8115758c9c30e00",
-    "ownFingerprint": "b1cf5c8c613e34581ec7a76635dce369c96202bbb8c7b40bbd3b4ec484765051",
-    "reviewedAt": "2026-12-16T22:36:52.493Z",
+    "fingerprint": "a4b66b86b3f19fd27cb55ae0700afd7acb662b73610230c93852a7efdacc2ead",
+    "ownFingerprint": "34f01ca8b8a531b1c861e2262a569f424836ed23972d67a1d96092ee1dd37f92",
+    "reviewedAt": "2026-12-26T22:56:10.518Z",
     "documents": [
       ".spec/features/cadastro-login/spec.md",
       ".spec/features/cadastro-login/tasks.md",

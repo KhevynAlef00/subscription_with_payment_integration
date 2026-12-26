@@ -9,7 +9,7 @@
 | **Contributors** | n/a (projeto individual) |
 | **Informed** | Avaliadores técnicos que lerem o repositório |
 | **Due Date** | 2026-12-08 |
-| **Resources** | [PRD-000](../prds/000-projeto-acompanhado-video-luidpadre.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · [TDD-002](../tdd/TDD-002-cadastro-login.md) · [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) · seção "Referências" |
+| **Resources** | [PRD-000](../prds/000-visao-geral-projeto.md) · [PRD-001](../prds/001-definicoes-iniciais-produto.md) · [RFC-002](RFC-002-cadastro-autenticacao-autorizacao.md) · [RFC-003](RFC-003-integracao-pagamentos-stripe.md) · [TDD-002](../tdd/TDD-002-cadastro-login.md) · [TDD-003](../tdd/TDD-003-pagamentos-assinaturas.md) · seção "Referências" |
 | **Criado em** | 2026-12-08 |
 | **Última atualização** | 2026-12-26 |
 

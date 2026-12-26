@@ -1,6 +1,3 @@
-
-
-
 # PRD: Plataforma de Assinaturas com Integração de Pagamentos
 
 **Autor:** Khevyn Alef
@@ -10,20 +7,18 @@
 
 ---
 
-## 1. Contexto e referência (leia primeiro)
+## 1. Contexto (leia primeiro)
 
 ### 1.1 Origem da ideia
 
-Este projeto constrói, em cima desse negócio , o **backend de uma plataforma de assinaturas com integração de pagamentos**.
+Este projeto constrói o **backend de uma plataforma de assinaturas com integração de pagamentos**, que vende as planilhas em Excel do Nutrimentis (alimentação, treinos e hábitos).
 
-### 1.2 Referência oficial do projeto: vídeo do YouTube
-Este projeto segue como **base de referência** um vídeo em que um CTO de uma empresa portuguesa de tecnologia (Losef) explica **quais projetos ele gostaria de encontrar no GitHub de um desenvolvedor júnior** que fosse candidato a uma vaga na equipe dele.
+### 1.2 Direção do projeto
+O projeto é feito para ser avaliado por quem contrata: um CTO ou tech lead que abre o GitHub de um desenvolvedor júnior e quer ver, em poucos minutos, se ele sabe lidar com problemas reais.
 
-O vídeo apresenta 3 projetos. Este repositório implementa o **Projeto 3: "Plataforma de assinaturas com integração de pagamentos"**.
+**Instrução para qualquer IA ou pessoa que trabalhe neste repositório:** as ideias deste PRD são a **referência de direção** do projeto. Ao propor, planejar ou implementar algo, considere sempre se está alinhado com o que um avaliador técnico procuraria. Em caso de dúvida entre "mais funcionalidades" e "mais qualidade, testes e clareza", **vale qualidade, testes e clareza**.
 
-**Instrução para qualquer IA ou pessoa que trabalhe neste repositório:** as ideias do vídeo descritas neste PRD são a **referência de direção** do projeto. Ao propor, planejar ou implementar algo, considere sempre se está alinhado com o que o CTO diz que avaliaria. Em caso de dúvida entre "mais funcionalidades" e "mais qualidade, testes e clareza", **vale o que o vídeo valoriza: qualidade, testes e clareza**.
-
-### 1.3 Ideia central do vídeo para este projeto
+### 1.3 Ideia central do projeto
 > Integrar dois sistemas que estão funcionando é relativamente fácil. **O desafio real aparece quando um deles falha.**
 
 O projeto não é valioso por "cobrar uma assinatura", e sim por **lidar corretamente com os problemas que existem em integrações reais de pagamento**.
@@ -45,7 +40,7 @@ O que sera feito posteriormente isso não sera decidido agora nesse PRD ou no RF
 
 
 ### 2.2 Problemas reais que o produto precisa resolver
-Estes são os problemas que o vídeo destaca como o diferencial do projeto. O PRD define **que** precisam ser resolvidos; o **como** será definido no RFC.
+Estes problemas são o diferencial do projeto. O PRD define **que** precisam ser resolvidos; o **como** será definido no RFC.
 
 | Problema | Descrição |
 |---|---|
@@ -56,14 +51,14 @@ Estes são os problemas que o vídeo destaca como o diferencial do projeto. O PR
 | **Falhas nas integrações** | O sistema deve se comportar de forma correta quando algo falha (pagamento recusado, assinatura cancelada, notificação duplicada, falha de comunicação). |
 
 ### 2.4 Cenários de negócio que o produto deve cobrir
-Os mesmos cenários que o vídeo cita como os que o CTO gostaria de ver testados:
+Os cenários que um avaliador técnico espera ver testados:
 - Pagamento aprovado
 - Pagamento recusado
 - Assinatura cancelada
 - Webhooks duplicados
 
 ### 2.5 Fora do escopo
-Seguindo o vídeo ("não precisa de 50 microsserviços, não precisa construir uma Amazon"):
+Seguindo o princípio 1 (seção 6), não são precisos dezenas de microsserviços nem um sistema do tamanho de um grande e-commerce:
 - Não é objetivo ter muitas funcionalidades. **Um sistema pequeno, bem organizado e consistente é suficiente.**
 - Não é objetivo movimentar dinheiro real (somente ambiente de teste do Stripe).
 - Não é objetivo reproduzir tudo que o negócio do Nutrimentis possa vir a precisar. O foco é o núcleo de assinatura, pagamento e liberação de acesso.
@@ -81,10 +76,10 @@ O autor está começando a se candidatar a vagas de desenvolvimento. Este projet
 - Escrever testes automatizados dos casos difíceis
 
 
-### 3.2 Por que seguir o vídeo
-O vídeo traz a **visão de quem contrata**: o que um CTO quer encontrar no GitHub de um júnior. Em vez de projetos genéricos (calculadora, lista de tarefas, clone da Netflix), o projeto demonstra capacidade de lidar com problemas que causam prejuízo em empresas reais.
+### 3.2 Por que este projeto
+O projeto parte da **visão de quem contrata**: o que um CTO quer encontrar no GitHub de um júnior. Em vez de projetos genéricos (calculadora, lista de tarefas, clone da Netflix), o projeto demonstra capacidade de lidar com problemas que causam prejuízo em empresas reais.
 
-Pontos do vídeo que orientam o projeto:
+Pontos que orientam o projeto:
 - **Qualidade acima de quantidade:** prefere-se poucos projetos bem construídos, documentados e testados a muitos incompletos.
 - **Não é preciso ser perfeito:** o avaliador quer alguém que entenda o que construiu, reconheça as limitações da própria solução e mostre capacidade de melhorar.
 - **Saber que o problema existe e como resolvê-lo** importa mais do que memorizar a implementação. Usar IA como apoio é aceitável, **desde que o autor entenda o que está sendo feito**.
@@ -95,7 +90,7 @@ Pontos do vídeo que orientam o projeto:
 ## 4. PARA QUEM é o projeto
 
 ### 4.1 Público 1: avaliadores técnicos (recrutadores, CTOs, tech leads)
-Pessoas que vão abrir o GitHub do autor para decidir se o chamam para entrevista. O que elas precisam encontrar, segundo o vídeo:
+Pessoas que vão abrir o GitHub do autor para decidir se o chamam para entrevista. O que elas precisam encontrar:
 - Entender **rapidamente** o que foi construído, que problema resolve, que tecnologias usa e como executar, sem perder 40 minutos tentando rodar o projeto
 - Evidências concretas de que os problemas difíceis (webhooks duplicados, idempotência, falhas) foram pensados e testados
 - Histórico de commits que mostre a evolução do projeto
@@ -103,7 +98,7 @@ Pessoas que vão abrir o GitHub do autor para decidir se o chamam para entrevist
 
 ### 4.2 Público 2: o autor do projeto
 Desenvolvedor em início de carreira, que usa o projeto para:
-- Aprender sistemas independentes trabalhando juntos (o que este projeto ensina, segundo o vídeo)
+- Aprender sistemas independentes trabalhando juntos
 - Construir o hábito de documentar e explicar mudanças como numa equipe real
 
 ### 4.3 Público 3 (potencial):
@@ -111,31 +106,31 @@ Desenvolvedor em início de carreira, que usa o projeto para:
 
 ---
 
-## 5. Critérios de sucesso (o que o vídeo valoriza)
+## 5. Critérios de sucesso (o que o avaliador procura)
 
 O projeto é considerado bem-sucedido quando um avaliador, ao abrir o repositório, encontra:
 
 ### 5.1 Comportamento do produto
-- [ ] Usuário escolhe um plano, paga e tem o acesso liberado
-- [ ] O acesso é liberado com base na confirmação do Stripe ao backend, **não** na página de retorno do navegador
-- [ ] A origem das notificações do Stripe é verificada
-- [ ] Notificações duplicadas não geram efeitos duplicados
-- [ ] O sistema não depende da ordem de chegada dos eventos
-- [ ] Pagamento recusado e assinatura cancelada são tratados corretamente
+- [x] Usuário escolhe um plano, paga e tem o acesso liberado (`AC-022`, `AC-030`)
+- [x] O acesso é liberado com base na confirmação do Stripe ao backend, **não** na página de retorno do navegador (`AC-019`, `AC-022`)
+- [x] A origem das notificações do Stripe é verificada (`AC-020`)
+- [x] Notificações duplicadas não geram efeitos duplicados (`AC-023`, `AC-024`, `AC-025`)
+- [x] O sistema não depende da ordem de chegada dos eventos (`AC-026`, `AC-027`)
+- [x] Pagamento recusado e assinatura cancelada são tratados corretamente (`AC-028`, `AC-031`, `AC-032`)
 
 ### 5.2 Evidências de qualidade
-- [ ] **Testes automatizados** para: pagamento aprovado, pagamento recusado, assinatura cancelada e webhooks duplicados
-- [ ] Testes que demonstram o comportamento correto quando algo falha
-- [ ] **Pipeline de integração contínua** no GitHub que roda os testes a cada mudança enviada
-- [ ] Ambiente do projeto que pode ser iniciado sem configuração manual complexa
-- [ ] Estrutura do banco de dados organizada e versionada
-- [ ] Validação dos dados que entram no sistema
-- [ ] Documentação da API
+- [x] **Testes automatizados** para: pagamento aprovado, pagamento recusado, assinatura cancelada e webhooks duplicados (106 testes; os de pagamento em `src/routes/webhook.routes.test.ts` e `src/routes/checkout.routes.test.ts`)
+- [x] Testes que demonstram o comportamento correto quando algo falha (`AC-033`: Stripe fora do ar e reprocessamento)
+- [x] **Pipeline de integração contínua** no GitHub que roda os testes a cada mudança enviada (`.github/workflows/ci.yml`: typecheck, lint e testes)
+- [x] Ambiente do projeto que pode ser iniciado sem configuração manual complexa (`docker-compose.yml`; `npm run dev` sobe o banco sozinho)
+- [x] Estrutura do banco de dados organizada e versionada (`prisma/schema.prisma` + `prisma/migrations`)
+- [x] Validação dos dados que entram no sistema (Zod em `src/schemas`; assinatura do Stripe no webhook)
+- [x] Documentação da API (`docs/openapi.yaml`, Swagger UI em `/docs`)
 
 ### 5.3 Clareza para quem avalia
-- [ ] **README** com: o que o projeto é e qual problema resolve; tecnologias usadas; como executar; exemplo de variáveis de ambiente (**nunca credenciais reais**); como rodar os testes; demonstração funcionando (se possível); **limitações conhecidas do projeto**
-- [ ] **Histórico de commits compreensível**, mostrando a evolução do projeto (funcionalidades adicionadas, problemas corrigidos)
-- [ ] Nenhum segredo ou credencial real versionado
+- [x] **README** com: o que o projeto é e qual problema resolve; tecnologias usadas; como executar; exemplo de variáveis de ambiente (**nunca credenciais reais**); como rodar os testes; demonstração funcionando (se possível); **limitações conhecidas do projeto**
+- [x] **Histórico de commits compreensível**, mostrando a evolução do projeto (funcionalidades adicionadas, problemas corrigidos)
+- [x] Nenhum segredo ou credencial real versionado (conferido no histórico inteiro do Git em 2026-12-26; `.env.test` só tem valores falsos)
 
 ---
 
@@ -156,13 +151,7 @@ Criar o **RFC** a partir deste PRD para definir o **COMO**: arquitetura, modelag
 
 ---
 
-## 8. Fonte da referência
-
-Vídeo do YouTube em que o CTO da Losef apresenta os 3 projetos que gostaria de encontrar no GitHub de um desenvolvedor júnior. Este repositório implementa o Projeto 3 (plataforma de assinaturas com integração de pagamentos). Substitua este texto pelo link do vídeo ao adicionar o PRD ao repositório.
-
----
-
-## 9. Documentos derivados
+## 8. Documentos derivados
 
 | Documento | O que decide | Status |
 |---|---|---|

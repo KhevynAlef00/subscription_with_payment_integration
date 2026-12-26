@@ -20,7 +20,7 @@
 O cliente logado escolhe um plano, paga no Stripe (modo de teste) e só então ganha acesso para baixar as planilhas. É o núcleo do projeto (PRD-000 §1.3): **a integração tem de continuar correta quando algo falha**, ou seja, com aviso falso, aviso repetido, avisos fora de ordem e Stripe fora do ar.
 
 **Documentos de origem** (esta spec aponta para eles, não os substitui):
-[PRD-000](../../../docs/prds/000-projeto-acompanhado-video-luidpadre.md) ·
+[PRD-000](../../../docs/prds/000-visao-geral-projeto.md) ·
 [RFC-001](../../../docs/rfc/RFC-001-stack-e-arquitetura.md) (stack e camadas) ·
 [RFC-003](../../../docs/rfc/RFC-003-integracao-pagamentos-stripe.md) (decisões K1, W1, I3, O2, A1, T3) ·
 [TDD-003](../../../docs/tdd/TDD-003-pagamentos-assinaturas.md) (desenho técnico) ·
